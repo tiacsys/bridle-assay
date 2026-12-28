@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 TiaC Systems
+# SPDX-License-Identifier: Apache-2.0
+
+config BRIDLE_ASSAY_HEATER_PLANT
+	bool "Emulated heating element and temperature sensor"
+	default y
+	depends on DT_HAS_TIAC_ASSAY_HEATER_PLANT_ENABLED
+	depends on GPIO_EMUL && SENSOR_GENERIC_EMUL
+	help
+	  A simple thermal model below the driver interface. It reads the output
+	  of the heating element and sets the value of the emulated sensor.

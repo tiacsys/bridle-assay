@@ -3,6 +3,13 @@
 
 name: bridle-assay
 
+build:
+  cmake: .
+  kconfig: Kconfig
+  settings:
+    # devicetree bindings and include files (in ./dts)
+    dts_root: .
+
 # point to the samples for the Zephyr test runner (twister)
 samples:
   - app

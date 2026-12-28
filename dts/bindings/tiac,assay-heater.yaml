@@ -1,0 +1,51 @@
+# SPDX-FileCopyrightText: 2026 TiaC Systems
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  A heater: a heating element, which a GPIO switches, and a temperature
+  sensor. All temperatures are in millidegrees Celsius.
+
+compatible: "tiac,assay-heater"
+
+include: base.yaml
+
+properties:
+  heater-gpios:
+    type: phandle-array
+    required: true
+    description: |
+      Output that switches the heating element on. Its GPIO driver must not
+      block, for example a port of the SoC. A port on an I2C or SPI expander
+      does not work.
+
+  sensor:
+    type: phandle
+    required: true
+    description: Sensor with the channel SENSOR_CHAN_AMBIENT_TEMP.
+
+  max-temperature-millicelsius:
+    type: int
+    required: true
+    description: The hard limit. The heater never heats above it.
+
+  max-heating-rate-millicelsius-per-second:
+    type: int
+    required: true
+    description: |
+      The fastest rise of the temperature that the hardware can do. The heater
+      accepts no target above the limit minus the rise in one control period.
+
+  min-target-millicelsius:
+    type: int
+    required: true
+    description: |
+      The lowest target. The heater cannot cool, so it cannot reach a target
+      below the room temperature.
+
+  tolerance-millicelsius:
+    type: int
+    default: 500
+    description: |
+      The target is reached if the temperature differs from it by this value
+      or less. The build fails if it is less than the rise in one control
+      period.

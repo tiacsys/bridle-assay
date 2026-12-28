@@ -1,0 +1,35 @@
+/*
+ * SPDX-FileCopyrightText: 2026 TiaC Systems
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/* An emulated heater. A board without real hardware includes this file. */
+
+#include <zephyr/dt-bindings/gpio/gpio.h>
+
+/ {
+	heater_gpio: heater-gpio {
+		compatible = "zephyr,gpio-emul";
+		gpio-controller;
+		#gpio-cells = <2>;
+		ngpios = <1>;
+	};
+
+	heater_sensor: heater-sensor {
+		compatible = "zephyr,generic-emul-sensor";
+	};
+
+	heater: heater {
+		compatible = "tiac,assay-heater";
+		heater-gpios = <&heater_gpio 0 GPIO_ACTIVE_HIGH>;
+		sensor = <&heater_sensor>;
+		max-temperature-millicelsius = <95000>;
+		max-heating-rate-millicelsius-per-second = <4000>;
+		min-target-millicelsius = <25000>;
+	};
+
+	heater-plant {
+		compatible = "tiac,assay-heater-plant";
+		heater = <&heater>;
+	};
+};
