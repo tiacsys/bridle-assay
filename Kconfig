@@ -3,6 +3,7 @@
 
 menu "Bridle Assay system functions"
 
+rsource "subsys/Kconfig"
 rsource "drivers/Kconfig"
 
 endmenu

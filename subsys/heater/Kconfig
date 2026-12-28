@@ -1,0 +1,70 @@
+# SPDX-FileCopyrightText: 2026 TiaC Systems
+# SPDX-License-Identifier: Apache-2.0
+
+menuconfig BRIDLE_ASSAY_HEATER
+	bool "Heater"
+	depends on DT_HAS_TIAC_ASSAY_HEATER_ENABLED
+	select GPIO
+	select SENSOR
+	select ZBUS
+	help
+	  The system function "heat". It holds a temperature with a heating
+	  element and a temperature sensor, which the devicetree node selects.
+
+if BRIDLE_ASSAY_HEATER
+
+config BRIDLE_ASSAY_HEATER_PERIOD_MS
+	int "Control period in milliseconds"
+	range 10 1000
+	default 100
+	help
+	  The time between two measurements. A longer period needs a larger
+	  margin below the limit and a larger tolerance. If the tolerance in
+	  devicetree is too small, the build fails.
+
+config BRIDLE_ASSAY_HEATER_THREAD_PRIORITY
+	int "Priority of the control thread"
+	range -16 -1
+	default -2
+	help
+	  A cooperative priority. Thus, normal threads cannot delay the control
+	  loop.
+
+config BRIDLE_ASSAY_HEATER_THREAD_STACK_SIZE
+	int "Stack size of the control thread"
+	default 1024
+	help
+	  Stack of the thread that reads the sensor and switches the element.
+
+config BRIDLE_ASSAY_HEATER_PUBLISHER_PRIORITY
+	int "Priority of the publisher thread"
+	range 0 14
+	default 14
+	help
+	  A preemptible priority for the thread that publishes the state on the
+	  zbus channel. The default is the lowest one. With a shell, the shell
+	  is one level above it. Thus, a listener that spins cannot stop the
+	  shell.
+
+config BRIDLE_ASSAY_HEATER_PUBLISHER_STACK_SIZE
+	int "Stack size of the publisher thread"
+	default 1024
+	help
+	  Listeners of the heater channel run on this stack.
+
+module = BRIDLE_ASSAY_HEATER
+module-str = heater
+source "subsys/logging/Kconfig.template.log_config"
+
+# The shell has the lowest priority too. It must be above the publisher.
+if SHELL
+
+configdefault SHELL_THREAD_PRIORITY_OVERRIDE
+	default y
+
+configdefault SHELL_THREAD_PRIORITY
+	default 13
+
+endif # SHELL
+
+endif # BRIDLE_ASSAY_HEATER
