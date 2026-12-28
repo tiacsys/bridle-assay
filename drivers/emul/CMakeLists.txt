@@ -4,4 +4,5 @@
 if(CONFIG_BRIDLE_ASSAY_HEATER_PLANT)
   zephyr_library()
   zephyr_library_sources(heater_plant.c)
+  zephyr_library_sources_ifdef(CONFIG_BRIDLE_ASSAY_HEATER_PLANT_SHELL heater_plant_shell.c)
 endif()
