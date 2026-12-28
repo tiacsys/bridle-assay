@@ -14,7 +14,14 @@ manifest:
       path: bridle
       remote: tiacsys
       revision: 4fb3b94c7867efbd7da862afb675d9ba55796ff0
-      import: true
+      import:
+        # Only the projects that the builds need. Bridle and Zephyr declare
+        # many more, mostly HALs of chip vendors. The list applies to all
+        # nested imports too. Add a project here before you use it.
+        name-allowlist:
+          - cmsis_6
+          - lvgl
+          - zephyr
 
   self:
     path: bridle-assay
