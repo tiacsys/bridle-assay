@@ -1,0 +1,20 @@
+# SPDX-FileCopyrightText: 2026 TiaC Systems
+# SPDX-License-Identifier: Apache-2.0
+
+manifest:
+  version: "0.13"
+
+  remotes:
+    - name: tiacsys
+      url-base: https://github.com/tiacsys
+
+  projects:
+    # Zephyr and its modules come from the manifest of Bridle.
+    - name: bridle
+      path: bridle
+      remote: tiacsys
+      revision: 4fb3b94c7867efbd7da862afb675d9ba55796ff0
+      import: true
+
+  self:
+    path: bridle-assay
