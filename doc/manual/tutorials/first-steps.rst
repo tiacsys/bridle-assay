@@ -66,4 +66,4 @@ Run the tests
 
 .. code-block:: console
 
-   $ west twister -T bridle-assay/app -p native_sim -p mps2/an385 --inline-logs
+   $ west twister -T bridle-assay/app -T bridle-assay/tests -p native_sim -p mps2/an385 --inline-logs

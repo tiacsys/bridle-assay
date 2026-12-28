@@ -77,7 +77,7 @@ of Zephyr, section "Install dependencies".
 5. Run the tests on the two targets:
 
    ```sh
-   west twister -T bridle-assay/app -p native_sim -p mps2/an385 --inline-logs
+   west twister -T bridle-assay/app -T bridle-assay/tests -p native_sim -p mps2/an385 --inline-logs
    ```
 
 ## Documentation

@@ -1,0 +1,17 @@
+/*
+ * SPDX-FileCopyrightText: 2026 TiaC Systems
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/* A sensor whose measurement can hang, in front of the emulated sensor. */
+
+/ {
+	blocking_sensor: blocking-sensor {
+		compatible = "vnd,blocking-sensor";
+		sensor = <&heater_sensor>;
+	};
+};
+
+&heater {
+	sensor = <&blocking_sensor>;
+};

@@ -1,0 +1,10 @@
+/*
+ * SPDX-FileCopyrightText: 2026 TiaC Systems
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/* For a control period of one second: the temperature rises 4.1 K in it. */
+
+&heater {
+	tolerance-millicelsius = <5000>;
+};
