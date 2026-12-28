@@ -43,3 +43,48 @@ jobs:
         run: >-
           west twister -T bridle-assay/app
           -p native_sim -p mps2/an385 --inline-logs
+
+  docs:
+    name: Documentation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      # The same Doxygen release as in the workflow of zdocs.
+      DOXYGEN_VERSION: "1.16.1"
+      DOXYGEN_SHA256: "a56f885d37e3aae08a99f638d17bbb381224c03a878d9e2dda4f9fa4baf1d8bd"
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: bridle-assay
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Set up the west workspace
+        run: |
+          pip install west
+          west init -l bridle-assay
+          west update --narrow --fetch-opt=--depth=1
+
+      - name: Install Doxygen
+        run: |
+          tag="Release_${DOXYGEN_VERSION//./_}"
+          curl -sSfL -o doxygen.tar.gz \
+            "https://github.com/doxygen/doxygen/releases/download/${tag}/doxygen-${DOXYGEN_VERSION}.linux.bin.tar.gz"
+          echo "${DOXYGEN_SHA256}  doxygen.tar.gz" | sha256sum --check --strict
+          mkdir doxygen
+          tar -xzf doxygen.tar.gz -C doxygen --strip-components=1
+          echo "${PWD}/doxygen/bin" >> "${GITHUB_PATH}"
+
+      - name: Install Python packages
+        run: pip install -r bridle-assay/doc/requirements.txt
+
+      # A wrong link to Bridle or Zephyr stops this step.
+      - name: Build the documentation
+        run: |
+          cmake -S bridle-assay/doc -B build/doc
+          cmake --build build/doc
