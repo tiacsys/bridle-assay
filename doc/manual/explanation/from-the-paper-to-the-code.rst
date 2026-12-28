@@ -1,0 +1,80 @@
+.. SPDX-FileCopyrightText: 2026 TiaC Systems
+.. SPDX-License-Identifier: Apache-2.0
+
+From the paper to the code
+##########################
+
+The project shows a method from the paper "Die Brücke schlagen – Funktionale
+Architekturen souverän mit Zephyr umsetzen" by Tobias Kästner and Ulrich Becker
+(2025). The method separates the *system functions* of a device from the
+*modalities* that use them. A *binding* connects one system function and one
+modality.
+
+In this method, a binding is a small C file. It is not a devicetree binding,
+which describes the properties of a devicetree node (``dts/bindings/``).
+
+This page shows where you find each part.
+
+System functions
+****************
+
+.. list-table::
+   :header-rows: 1
+
+   * - System function
+     - Files
+     - Does not know
+   * - Heat
+     - ``subsys/heater/heater.c``, ``include/bridle_assay/heater.h``
+     - The shell, scripts, the emulation
+
+The heater uses only the sensor API and the GPIO API of Zephyr. Its devicetree
+node selects the sensor and the output. Thus, real hardware needs a different
+devicetree, and no different code.
+
+Modalities and bindings
+***********************
+
+*Invoke* means that a person or a program starts a system function. *Observe*
+means that a person or a program reads its state and follows the changes.
+
+.. list-table::
+   :header-rows: 1
+
+   * - Modality
+     - Service
+     - Binding to the heater
+     - Kconfig option
+   * - Invoke
+     - :external+zephyr:doc:`Zephyr shell <services/shell/index>`
+     - ``subsys/heater/heater_shell.c``
+     - ``CONFIG_BRIDLE_ASSAY_HEATER_SHELL``
+   * - Observe
+     - :external+zephyr:doc:`zbus <services/zbus/index>`
+     - None yet. The heater publishes its state on ``heater_chan``.
+     -
+
+To remove a modality, switch its binding off. The heater does not change.
+
+The emulation
+*************
+
+The emulation replaces the hardware, below the driver interface of Zephyr. It is
+not a system function.
+
+.. list-table::
+   :header-rows: 1
+
+   * - Part
+     - Files
+   * - Heating element
+     - The GPIO emulator of Zephyr
+   * - Temperature sensor
+     - The generic sensor emulator of Zephyr
+   * - Thermal model
+     - ``drivers/emul/heater_plant.c``
+   * - Commands to make the sensor fail
+     - ``drivers/emul/heater_plant_shell.c``
+   * - Devicetree
+     - ``dts/bridle-assay/emul-heater.dtsi``. A board without the hardware
+       includes it, for example in ``app/boards/native_sim.overlay``.

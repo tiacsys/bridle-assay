@@ -20,6 +20,9 @@ architecture becomes software with :external+zephyr:doc:`Zephyr <index>` and
    :maxdepth: 1
 
    tutorials/first-steps
+   tutorials/heat-from-the-shell
    howto/build-the-documentation
    reference/application
+   reference/heater
    explanation/functional-architecture
+   explanation/from-the-paper-to-the-code

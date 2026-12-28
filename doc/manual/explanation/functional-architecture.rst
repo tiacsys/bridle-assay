@@ -28,4 +28,5 @@ interface are emulated.
 Status
 ******
 
-The first system function is the heater, see :api:`heater_set`.
+The first system function is the heater. To find its parts, read
+:doc:`from-the-paper-to-the-code`.

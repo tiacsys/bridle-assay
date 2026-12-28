@@ -42,7 +42,7 @@ Run the application
       $ west build -b native_sim bridle-assay/app
       $ west build -t run
 
-   The output is:
+   The output contains:
 
    .. code-block:: console
 

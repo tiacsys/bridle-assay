@@ -5,7 +5,8 @@ The application
 ###############
 
 The application is in ``app/``. It writes one log line at start, then ``main()`` returns.
-It contains the heater system function with an emulated heater.
+It contains the :doc:`heater <heater>` with its shell commands and an emulated
+heater.
 
 .. list-table::
    :header-rows: 1
@@ -19,9 +20,10 @@ It contains the heater system function with an emulated heater.
    * - Log level
      - ``CONFIG_BRIDLE_ASSAY_LOG_LEVEL``, see the
        :external+zephyr:doc:`logging documentation <services/logging/index>`
-   * - Test
-     - ``sample.bridle_assay.boot`` in ``app/sample.yaml``. It passes if the
-       log line shows.
+   * - Tests
+     - In ``app/sample.yaml``: ``sample.bridle_assay.boot`` passes if the log line
+       shows. ``sample.bridle_assay.heater_shell`` uses the ``heater`` commands.
+       ``sample.bridle_assay.no_heater_shell`` builds without them.
 
 The repository is a :external+zephyr:doc:`Zephyr module <develop/modules>` with
 the name ``bridle-assay``. Its file ``west.yml`` pins Bridle and zdocs to a
