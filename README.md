@@ -21,15 +21,64 @@ There is no hardware. The device runs on a PC, and the parts below the driver in
 
 ## Status
 
-Just started, nothing works yet. The first function will be the heater.
+The application starts and writes one log line. The first function will be the heater.
 
-## Workspace
+## First steps
 
-```sh
-west init -m https://github.com/tiacsys/bridle-assay ws-assay
-cd ws-assay
-west update
-```
+Install the host tools first: obey the
+[Getting Started Guide](https://docs.zephyrproject.org/latest/develop/getting_started/index.html)
+of Zephyr, section "Install dependencies".
+
+1. Make a workspace with its own Python environment:
+
+   ```sh
+   python3 -m venv ws-assay/.venv
+   . ws-assay/.venv/bin/activate
+   pip install west
+   west init -m https://github.com/tiacsys/bridle-assay ws-assay
+   cd ws-assay
+   west update
+   ```
+
+2. Install the Python packages and the Zephyr SDK:
+
+   ```sh
+   west packages pip --install
+   west zephyr-export
+   west sdk install -t arm-zephyr-eabi
+   ```
+
+3. Run the application on your PC (`native_sim`). To stop it, press `Ctrl-C`:
+
+   ```sh
+   west build -b native_sim bridle-assay/app
+   west build -t run
+   ```
+
+   The output contains this line:
+
+   ```text
+   <inf> bridle_assay: Bridle Assay started
+   ```
+
+4. Run it on an emulated Cortex-M3 board (QEMU). To stop it, press `Ctrl-A`, then `x`:
+
+   ```sh
+   west build -p -b mps2/an385 bridle-assay/app
+   west build -t run
+   ```
+
+   The output contains this line:
+
+   ```text
+   <inf> bridle_assay: Bridle Assay started
+   ```
+
+5. Run the tests on the two targets:
+
+   ```sh
+   west twister -T bridle-assay/app -p native_sim -p mps2/an385 --inline-logs
+   ```
 
 ## License
 
