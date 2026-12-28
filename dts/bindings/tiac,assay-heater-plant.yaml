@@ -1,0 +1,34 @@
+# SPDX-FileCopyrightText: 2026 TiaC Systems
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  Emulation of the hardware of a heater: a simple thermal model that connects
+  the heating element to the emulated temperature sensor. The heater must use
+  a zephyr,gpio-emul output and a zephyr,generic-emul-sensor.
+
+compatible: "tiac,assay-heater-plant"
+
+include: base.yaml
+
+properties:
+  heater:
+    type: phandle
+    required: true
+    description: The tiac,assay-heater node that this model belongs to.
+
+  room-temperature-millicelsius:
+    type: int
+    default: 20000
+    description: Temperature at start, and without heating.
+
+  heating-rate-millicelsius-per-second:
+    type: int
+    default: 4000
+    description: Rise of the temperature while the element is on.
+
+  cooling-time-constant-ms:
+    type: int
+    default: 30000
+    description: |
+      Time in which the difference to the room temperature falls to about one
+      third.

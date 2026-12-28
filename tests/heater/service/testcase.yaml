@@ -1,0 +1,30 @@
+# SPDX-FileCopyrightText: 2026 TiaC Systems
+# SPDX-License-Identifier: Apache-2.0
+
+common:
+  tags:
+    - bridle-assay
+    - heater
+  platform_allow:
+    - native_sim
+    - native_sim/native/64
+    - mps2/an385
+  integration_platforms:
+    - native_sim
+    - mps2/an385
+tests:
+  bridle_assay.heater.service: {}
+  bridle_assay.heater.service.fast_element:
+    extra_args:
+      - EXTRA_DTC_OVERLAY_FILE=fast.overlay
+  bridle_assay.heater.service.no_sensor:
+    extra_args:
+      - EXTRA_DTC_OVERLAY_FILE=no_sensor.overlay
+  bridle_assay.heater.service.slow_loop:
+    extra_args:
+      - EXTRA_DTC_OVERLAY_FILE=slow.overlay
+    extra_configs:
+      - CONFIG_BRIDLE_ASSAY_HEATER_PERIOD_MS=1000
+  bridle_assay.heater.service.blocking_sensor:
+    extra_args:
+      - EXTRA_DTC_OVERLAY_FILE=blocking.overlay

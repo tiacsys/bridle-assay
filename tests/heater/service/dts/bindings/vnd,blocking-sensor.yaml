@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: 2026 TiaC Systems
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  Test sensor that passes all calls to another emulated sensor. A test can
+  make its measurement hang.
+
+compatible: "vnd,blocking-sensor"
+
+include: sensor-device.yaml
+
+properties:
+  sensor:
+    type: phandle
+    required: true
+    description: The emulated sensor behind this one.

@@ -41,7 +41,7 @@ jobs:
 
       - name: Run the tests
         run: >-
-          west twister -T bridle-assay/app
+          west twister -T bridle-assay/app -T bridle-assay/tests
           -p native_sim -p mps2/an385 --inline-logs
 
   docs:

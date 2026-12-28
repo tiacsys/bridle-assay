@@ -9,7 +9,8 @@ to meet any regulation or standard. Do not use it, or values that it shows, for 
 treatment, or any decision about the health of people or animals. Do not use it to control
 real heaters, pumps or other equipment: it has no proven protection against faults.
 
-This project has no public C API yet.
+The C API has one topic for each system function, and one for each
+emulation: see [Topics](topics.html).
 
 The [manual](../manual/index.html) describes the project. For the platform, see the
 [Zephyr API](https://docs.zephyrproject.org/latest/doxygen/html/index.html) and the

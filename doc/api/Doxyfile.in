@@ -5,10 +5,19 @@ PROJECT_NAME           = "Bridle Assay C API"
 OUTPUT_DIRECTORY       = @DOXY_OUT@
 CREATE_SUBDIRS         = NO
 
-INPUT                  = @DOXY_SRC_DIR@/mainpage.md
+INPUT                  = @DOXY_SRC_DIR@/mainpage.md \
+                         @ZDOCS_PROJECT_BASE@/include
 USE_MDFILE_AS_MAINPAGE = @DOXY_SRC_DIR@/mainpage.md
 
+RECURSIVE              = YES
 OPTIMIZE_OUTPUT_FOR_C  = YES
+QUIET                  = YES
+JAVADOC_AUTOBRIEF      = YES
+
+# Show the zbus channel as a variable.
+MACRO_EXPANSION        = YES
+EXPAND_ONLY_PREDEF     = YES
+PREDEFINED             = "ZBUS_CHAN_DECLARE(name)=extern const struct zbus_channel name"
 GENERATE_HTML          = YES
 GENERATE_LATEX         = NO
 WARN_AS_ERROR          = FAIL_ON_WARNINGS
