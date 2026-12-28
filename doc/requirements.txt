@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: 2026 TiaC Systems
+# SPDX-License-Identifier: Apache-2.0
+
+# Python packages for the documentation build. zdocs pins its own.
+-r ../../tools/zdocs/sphinx/requirements-doc.txt
+
+# find_package(Zephyr) reads the module files with these.
+jsonschema
+PyYAML
+west

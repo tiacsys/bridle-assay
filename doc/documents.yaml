@@ -1,0 +1,45 @@
+# SPDX-FileCopyrightText: 2026 TiaC Systems
+# SPDX-License-Identifier: Apache-2.0
+
+# The documents of the set. A group id must differ from each document id.
+groups:
+  - id: guide
+    title: "Manual"
+    mode: "always_keep"
+  - id: reference
+    title: "C API"
+    mode: "always_keep"
+  - id: platform
+    title: "Platform"
+    mode: "always_keep"
+
+documents:
+  manual:
+    title: "Bridle Assay Manual"
+    kind: sphinx
+    group: guide
+    prefix: manual
+    version_scope: "/"
+    builders: [html]
+
+  api:
+    title: "Bridle Assay C API"
+    kind: doxygen
+    group: reference
+    prefix: api
+    version_scope: "/"
+
+  # Linked, not built.
+  bridle:
+    title: "Bridle"
+    kind: sphinx-external
+    group: platform
+    prefix: bridle
+    remote-url: "https://bridle.tiac-systems.net/doc/latest/bridle/"
+
+  zephyr:
+    title: "Zephyr"
+    kind: sphinx-external
+    group: platform
+    prefix: zephyr
+    remote-url: "https://docs.zephyrproject.org/latest/"

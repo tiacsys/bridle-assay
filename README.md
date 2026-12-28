@@ -80,6 +80,19 @@ of Zephyr, section "Install dependencies".
    west twister -T bridle-assay/app -p native_sim -p mps2/an385 --inline-logs
    ```
 
+## Documentation
+
+The documentation is a manual and a C API reference. It links to the documentation of Bridle
+and Zephyr. To build it, you need Doxygen and a network connection. In the workspace folder, run:
+
+```sh
+pip install -r bridle-assay/doc/requirements.txt
+cmake -S bridle-assay/doc -B build/doc
+cmake --build build/doc
+```
+
+Then open `build/doc/deploy/html/manual/index.html`. The sources are in [`doc/`](doc/manual/index.rst).
+
 ## License
 
 [Apache-2.0](LICENSE)
