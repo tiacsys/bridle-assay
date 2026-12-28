@@ -26,6 +26,9 @@ execute_process(
 # Sphinx reads all files each time (-E). If not, it does not repeat a warning.
 set(ZDOCS_SPHINXOPTS_EXTRA "-W -E" CACHE STRING "Extra Sphinx options")
 
+# The C API reference shows includes as the code writes them.
+set(ZDOCS_DOXYGEN_INC_ROOTS ${ZDOCS_PROJECT_BASE}/include)
+
 list(APPEND CMAKE_MODULE_PATH ${ZEPHYR_ZDOCS_MODULE_DIR}/cmake)
 include(zdocs)
 

@@ -28,4 +28,4 @@ interface are emulated.
 Status
 ******
 
-The project has no system function yet. The first one is the heater.
+The first system function is the heater, see :api:`heater_set`.

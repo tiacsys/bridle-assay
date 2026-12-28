@@ -5,6 +5,7 @@ The application
 ###############
 
 The application is in ``app/``. It writes one log line at start, then ``main()`` returns.
+It contains the heater system function with an emulated heater.
 
 .. list-table::
    :header-rows: 1
