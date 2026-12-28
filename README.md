@@ -1,0 +1,85 @@
+# Bridle Assay
+
+> [!CAUTION]
+> **This is a demonstration, not a medical device and not an in vitro diagnostic (IVD) product.**
+> It has no intended medical purpose, went through no conformity assessment, and makes no claim
+> to meet any regulation or standard. Do not use it, or values that it shows, for diagnosis,
+> treatment, or any decision about the health of people or animals. Do not use it to control
+> real heaters, pumps or other equipment: it has no proven protection against faults.
+
+Bridle Assay is a small, emulated laboratory device. It shows how a functional architecture
+becomes software with [Zephyr](https://zephyrproject.org/) and
+[Bridle](https://github.com/tiacsys/bridle):
+
+* **System functions** say what the device does: heat, move liquid, measure.
+  Each one will be a subsystem in this repository.
+* **Modalities** say how functions are used: invoke, compose, observe, configure.
+  They are services from Zephyr and Bridle, such as the shell or the script engine.
+* **Bindings** connect the two. Each one is a small file that Kconfig can switch on or off.
+
+There is no hardware. The device runs on a PC, and the parts below the driver interface are emulated.
+
+## Status
+
+The application starts and writes one log line. The first function will be the heater.
+
+## First steps
+
+Install the host tools first: obey the
+[Getting Started Guide](https://docs.zephyrproject.org/latest/develop/getting_started/index.html)
+of Zephyr, section "Install dependencies".
+
+1. Make a workspace with its own Python environment:
+
+   ```sh
+   python3 -m venv ws-assay/.venv
+   . ws-assay/.venv/bin/activate
+   pip install west
+   west init -m https://github.com/tiacsys/bridle-assay ws-assay
+   cd ws-assay
+   west update
+   ```
+
+2. Install the Python packages and the Zephyr SDK:
+
+   ```sh
+   west packages pip --install
+   west zephyr-export
+   west sdk install -t arm-zephyr-eabi
+   ```
+
+3. Run the application on your PC (`native_sim`). To stop it, press `Ctrl-C`:
+
+   ```sh
+   west build -b native_sim bridle-assay/app
+   west build -t run
+   ```
+
+   The output contains this line:
+
+   ```text
+   <inf> bridle_assay: Bridle Assay started
+   ```
+
+4. Run it on an emulated Cortex-M3 board (QEMU). To stop it, press `Ctrl-A`, then `x`:
+
+   ```sh
+   west build -p -b mps2/an385 bridle-assay/app
+   west build -t run
+   ```
+
+   The output contains this line:
+
+   ```text
+   <inf> bridle_assay: Bridle Assay started
+   ```
+
+5. Run the tests on the two targets:
+
+   ```sh
+   west twister -T bridle-assay/app -p native_sim -p mps2/an385 --inline-logs
+   ```
+
+## License
+
+[Apache-2.0](LICENSE)

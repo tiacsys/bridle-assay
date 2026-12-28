@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: 2026 TiaC Systems
+# SPDX-License-Identifier: Apache-2.0
+
+mainmenu "Bridle Assay"
+
+module = BRIDLE_ASSAY
+module-str = Bridle Assay
+source "subsys/logging/Kconfig.template.log_config"
+
+source "Kconfig.zephyr"

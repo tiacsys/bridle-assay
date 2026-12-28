@@ -1,0 +1,21 @@
+# SPDX-FileCopyrightText: 2026 TiaC Systems
+# SPDX-License-Identifier: Apache-2.0
+
+sample:
+  name: Bridle Assay application
+common:
+  tags: bridle-assay
+  platform_allow:
+    - native_sim
+    - native_sim/native/64
+    - mps2/an385
+  integration_platforms:
+    - native_sim
+    - mps2/an385
+  harness: console
+  harness_config:
+    type: one_line
+    regex:
+      - "bridle_assay: Bridle Assay started"
+tests:
+  sample.bridle_assay.boot: {}

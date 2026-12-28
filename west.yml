@@ -1,0 +1,27 @@
+# SPDX-FileCopyrightText: 2026 TiaC Systems
+# SPDX-License-Identifier: Apache-2.0
+
+manifest:
+  version: "0.13"
+
+  remotes:
+    - name: tiacsys
+      url-base: https://github.com/tiacsys
+
+  projects:
+    # Zephyr and its modules come from the manifest of Bridle.
+    - name: bridle
+      path: bridle
+      remote: tiacsys
+      revision: 4fb3b94c7867efbd7da862afb675d9ba55796ff0
+      import:
+        # Only the projects that the builds need. Bridle and Zephyr declare
+        # many more, mostly HALs of chip vendors. The list applies to all
+        # nested imports too. Add a project here before you use it.
+        name-allowlist:
+          - cmsis_6
+          - lvgl
+          - zephyr
+
+  self:
+    path: bridle-assay
