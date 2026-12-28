@@ -21,7 +21,8 @@ There is no hardware. The device runs on a PC, and the parts below the driver in
 
 ## Status
 
-The application starts and writes one log line. The first function will be the heater.
+The first system function is the heater, with shell commands such as `heater set 37`. The
+manual shows how to use it: [Heat from the shell](doc/manual/tutorials/heat-from-the-shell.rst).
 
 ## First steps
 

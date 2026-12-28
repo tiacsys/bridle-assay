@@ -1,0 +1,125 @@
+.. SPDX-FileCopyrightText: 2026 TiaC Systems
+.. SPDX-License-Identifier: Apache-2.0
+
+Heater
+######
+
+The C functions are in the C API reference, see :api:`heater_set`.
+
+Behavior
+********
+
+* A command changes the state before it returns. After a new target, ``reached``
+  refers to the new target.
+* The heater accepts a target from 25 °C to 94.5 °C with the emulated heater.
+  It cannot cool, so a lower target is not possible. The highest target is the
+  hard limit (95 °C) minus the largest rise between two measurements.
+* If the sensor fails, or the temperature is above the hard limit, the heater
+  switches off. It refuses a new target until the fault is gone. It does not
+  start again on its own.
+* ``heater_off()`` switches the element off itself, also if the sensor hangs.
+  Only the control thread switches it on.
+* If a device is not ready at start, the element stays off and the fault stays.
+* A separate thread publishes the state on ``heater_chan``. A listener that
+  blocks delays the messages, not the heater.
+
+The limit
+*********
+
+The heater holds the limit only if these statements are true:
+
+* The control thread runs on time. A cooperative thread that does not yield can
+  delay it.
+* The sensor returns, and it returns the correct temperature. The heater cannot
+  find a wrong value that comes without an error.
+* The values in devicetree are correct, above all the maximum heating rate.
+* The GPIO driver of the heating element does not block.
+
+If the sensor does not return, the element stays as it is until a command
+switches the heater off.
+
+Shell commands
+**************
+
+.. list-table::
+   :header-rows: 1
+
+   * - Command
+     - Result
+   * - ``heater set <temperature>``
+     - Sets a target in °C, for example ``37`` or ``37.5``, and switches the
+       heater on.
+   * - ``heater off``
+     - Switches the heater off.
+   * - ``heater status``
+     - Shows ``on``, ``temperature``, ``target``, ``reached`` and ``fault``.
+   * - ``heater_plant sensor fail``
+     - Emulation only: each measurement fails.
+   * - ``heater_plant sensor ok``
+     - Emulation only: the sensor works again.
+
+Kconfig options
+***************
+
+.. list-table::
+   :header-rows: 1
+
+   * - Option
+     - Default
+     - Function
+   * - ``CONFIG_BRIDLE_ASSAY_HEATER``
+     - ``n``
+     - The heater.
+   * - ``CONFIG_BRIDLE_ASSAY_HEATER_SHELL``
+     - ``y`` with the shell
+     - The ``heater`` commands.
+   * - ``CONFIG_BRIDLE_ASSAY_HEATER_PERIOD_MS``
+     - ``100``
+     - Time between two measurements.
+   * - ``CONFIG_BRIDLE_ASSAY_HEATER_THREAD_PRIORITY``
+     - ``-2``
+     - Priority of the control thread.
+   * - ``CONFIG_BRIDLE_ASSAY_HEATER_THREAD_STACK_SIZE``
+     - ``1024``
+     - Stack of the control thread.
+   * - ``CONFIG_BRIDLE_ASSAY_HEATER_PUBLISHER_PRIORITY``
+     - ``14``
+     - Priority of the thread that publishes the state. With a shell, the
+       default of ``CONFIG_SHELL_THREAD_PRIORITY`` is ``13``, one level
+       above.
+   * - ``CONFIG_BRIDLE_ASSAY_HEATER_PUBLISHER_STACK_SIZE``
+     - ``1024``
+     - Stack of this thread. Listeners run on it.
+   * - ``CONFIG_BRIDLE_ASSAY_HEATER_PLANT``
+     - ``y`` with its node
+     - The thermal model.
+   * - ``CONFIG_BRIDLE_ASSAY_HEATER_PLANT_SHELL``
+     - ``y`` with the shell
+     - The ``heater_plant`` commands.
+
+Devicetree properties
+*********************
+
+Node ``tiac,assay-heater``, in millidegrees Celsius:
+
+.. list-table::
+   :header-rows: 1
+
+   * - Property
+     - Function
+   * - ``heater-gpios``
+     - Output of the heating element.
+   * - ``sensor``
+     - Sensor with the channel ``SENSOR_CHAN_AMBIENT_TEMP``.
+   * - ``max-temperature-millicelsius``
+     - The hard limit.
+   * - ``max-heating-rate-millicelsius-per-second``
+     - Fastest rise that the hardware can do.
+   * - ``min-target-millicelsius``
+     - The lowest target.
+   * - ``tolerance-millicelsius``
+     - Distance to the target that counts as reached. Default: 500. The build
+       fails if it is less than the rise in one period.
+
+The node ``tiac,assay-heater-plant`` sets the room temperature, the heating rate
+and the cooling time of the thermal model.

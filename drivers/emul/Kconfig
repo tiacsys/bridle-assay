@@ -9,3 +9,10 @@ config BRIDLE_ASSAY_HEATER_PLANT
 	help
 	  A simple thermal model below the driver interface. It reads the output
 	  of the heating element and sets the value of the emulated sensor.
+
+config BRIDLE_ASSAY_HEATER_PLANT_SHELL
+	bool "Shell commands of the emulated heater"
+	default y
+	depends on BRIDLE_ASSAY_HEATER_PLANT && SHELL
+	help
+	  The command "heater_plant" to make the emulated sensor fail.

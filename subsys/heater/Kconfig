@@ -52,6 +52,14 @@ config BRIDLE_ASSAY_HEATER_PUBLISHER_STACK_SIZE
 	help
 	  Listeners of the heater channel run on this stack.
 
+config BRIDLE_ASSAY_HEATER_SHELL
+	bool "Heater shell commands"
+	default y
+	depends on SHELL
+	help
+	  The shell binding of the heater: the commands "heater set",
+	  "heater off" and "heater status".
+
 module = BRIDLE_ASSAY_HEATER
 module-str = heater
 source "subsys/logging/Kconfig.template.log_config"
