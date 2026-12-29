@@ -24,6 +24,8 @@
 #include <bridle_assay/pump.h>
 #include <bridle_assay/syringe.h>
 
+#include "app_test.h"
+
 /* The module that the application declares. */
 LOG_MODULE_REGISTER(bridle_assay, CONFIG_BRIDLE_ASSAY_LOG_LEVEL);
 
@@ -112,13 +114,18 @@ static enum pump_activity activity(void)
 	return state.activity;
 }
 
+void wait_for_pump(void)
+{
+	while (activity() != PUMP_IDLE) {
+		k_msleep(10);
+	}
+}
+
 /* The pump knows its position after this, and the syringe is empty. */
 static void home(void)
 {
 	zassert_ok(pump_home(NULL));
-	while (activity() != PUMP_IDLE) {
-		k_msleep(10);
-	}
+	wait_for_pump();
 }
 
 /* The motor stands: the emulated plunger does not move any more. */
@@ -144,10 +151,8 @@ int test_stepper_stop(const struct device *dev)
 	return stop_broken ? -EIO : stepper_ctrl_stop(dev);
 }
 
-static void before(void *fixture)
+void reset_hardware(void)
 {
-	ARG_UNUSED(fixture);
-
 	if (script_abort() == 0) {
 		(void)k_sem_take(&ended, K_SECONDS(10));
 	}
@@ -158,6 +163,13 @@ static void before(void *fixture)
 	home();
 	heater_plant_set_temperature(20000);
 	k_msleep(250);
+}
+
+static void before(void *fixture)
+{
+	ARG_UNUSED(fixture);
+
+	reset_hardware();
 }
 
 ZTEST_SUITE(outputs_off, NULL, NULL, before, NULL, NULL);

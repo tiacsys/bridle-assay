@@ -51,6 +51,24 @@ config BRIDLE_ASSAY_SYRINGE_SHELL
 	  The command "syringe" to read the emulated syringe and to move its end
 	  switches.
 
+config BRIDLE_ASSAY_TUBE
+	bool "Emulated tube"
+	default y
+	depends on DT_HAS_TIAC_ASSAY_TUBE_ENABLED
+	depends on BRIDLE_ASSAY_SYRINGE && BRIDLE_ASSAY_SIGNALS
+	help
+	  The emulated syringe pushes its liquid into this tube. After the volume
+	  of the tube, the liquid reaches the fluid detector.
+
+config BRIDLE_ASSAY_TUBE_VARIATION_PERCENT
+	int "Variation of the volume of a new tube in percent"
+	range 0 50
+	default 5
+	depends on BRIDLE_ASSAY_TUBE
+	help
+	  The volume of each new tube is up to this much more or less than the
+	  volume from devicetree. So two runs of an assay are different.
+
 # The conversion must not wait for normal threads. A real ADC does not either.
 if BRIDLE_ASSAY_SIGNALS
 

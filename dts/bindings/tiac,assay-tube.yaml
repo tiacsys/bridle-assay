@@ -1,0 +1,24 @@
+# SPDX-FileCopyrightText: 2026 TiaC Systems
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  Emulated tube from the emulated syringe to the fluid detector of the emulated
+  signals.
+
+compatible: "tiac,assay-tube"
+
+properties:
+  syringe:
+    type: phandle
+    required: true
+    description: The emulated syringe that pushes into the tube.
+
+  volume-microliter:
+    type: int
+    default: 3000
+    description: Volume of the tube up to the detector.
+
+  detector-microliter:
+    type: int
+    default: 100
+    description: More liquid than the volume that fills the detector.
