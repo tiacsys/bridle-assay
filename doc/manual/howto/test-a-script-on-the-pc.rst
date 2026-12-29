@@ -41,7 +41,8 @@ the file and the line:
    script too_hot.lua: failed
 
 The first line is from ``native_sim``. Log messages do not go to the terminal
-with ``--script``. The shell shows them on its pseudoterminal.
+with ``--script``, also errors, warnings and the details of a crash. The shell
+shows them on its pseudoterminal.
 
 In a CI job
 ***********

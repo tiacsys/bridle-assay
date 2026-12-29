@@ -147,3 +147,8 @@ def test_while_the_file_is_read(exe, tmp_path, number):
         process.send_signal(number)
     assert process.wait(timeout=10) == (5 if number is None else 128 + number)
 
+
+
+def test_boot(dut: DeviceAdapter):
+    """Without --script. The only test of this file on a board that is not the PC."""
+    dut.readlines_until(regex='bridle_assay: Bridle Assay started', timeout=30)
