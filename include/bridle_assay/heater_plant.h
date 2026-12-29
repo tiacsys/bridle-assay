@@ -30,6 +30,9 @@ extern "C" {
 /** @brief Temperature of the thermal model. */
 int32_t heater_plant_get_temperature(void);
 
+/** @brief True if the heating element gets power, as its output pin tells. */
+bool heater_plant_element_is_on(void);
+
 /**
  * @brief Set the temperature of the thermal model
  *

@@ -32,7 +32,7 @@ static int64_t temperature_uc = ROOM * INT64_C(1000);
 /* Time of the last step. */
 static int64_t last_ticks;
 
-static bool element_is_on(void)
+bool heater_plant_element_is_on(void)
 {
 	int level = gpio_emul_output_get(element.port, element.pin);
 
@@ -62,7 +62,7 @@ static void step(struct k_work *work)
 	k_work_schedule(k_work_delayable_from_work(work),
 			K_TIMEOUT_ABS_TICKS(now + k_ms_to_ticks_ceil64(STEP_MS)));
 
-	if (element_is_on()) {
+	if (heater_plant_element_is_on()) {
 		/* m°C/s * µs = n°C */
 		temperature_uc += RATE * elapsed_us / 1000;
 	}
