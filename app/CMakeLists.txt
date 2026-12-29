@@ -8,7 +8,7 @@ project(bridle_assay LANGUAGES C)
 
 target_sources(app PRIVATE src/main.c)
 
-if(CONFIG_SCRIPT AND CONFIG_BRIDLE_ASSAY_HEATER)
+if(CONFIG_SCRIPT AND (CONFIG_BRIDLE_ASSAY_HEATER OR CONFIG_BRIDLE_ASSAY_PUMP))
   target_sources(app PRIVATE src/outputs_off.c)
 endif()
 

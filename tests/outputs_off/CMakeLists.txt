@@ -7,3 +7,14 @@ find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
 project(bridle_assay_outputs_off LANGUAGES C)
 
 target_sources(app PRIVATE src/main.c ../../app/src/outputs_off.c)
+
+# The heater and the pump call the test instead of their drivers.
+get_property(libs GLOBAL PROPERTY ZEPHYR_LIBS)
+list(FILTER libs INCLUDE REGEX "subsys__(heater|pump)$")
+list(LENGTH libs count)
+if(NOT count EQUAL 2)
+  message(FATAL_ERROR "no libraries of the heater and the pump: ${libs}")
+endif()
+foreach(lib ${libs})
+  target_compile_options(${lib} PRIVATE -include ${CMAKE_CURRENT_SOURCE_DIR}/src/fault.h)
+endforeach()

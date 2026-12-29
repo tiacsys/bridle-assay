@@ -38,24 +38,29 @@ commit. Bridle brings Zephyr.
 
 .. _outputs-off:
 
-When the application switches the heater off
-********************************************
+When the application switches outputs off
+*****************************************
 
 .. list-table::
    :header-rows: 1
 
    * - End
-     - Heater
+     - Heater and pump
    * - ``done``
-     - Stays as the script left it.
+     - Stay as the script left them.
    * - ``failed``, ``stopped``, ``aborted``
-     - Off. Also if ``teardown()`` failed or took too long.
+     - Heater off, pump stopped. Also if ``teardown()`` failed or took too long.
    * - A prompt (``script repl``), also if it ended as ``done``
-     - Off.
+     - Heater off, pump stopped.
 
-``heater`` commands of the shell are not touched when no script runs. The file
+An error ends ``teardown()`` too: if ``pump.stop()`` or ``heater.off()`` fails
+there, the lines after it do not run. The application then switches off each
+output on its own.
+
+``heater`` and ``pump`` commands of the shell are not touched when no script
+runs. The file
 is ``app/src/outputs_off.c``. It uses the report of the script engine, so the
-heater does not know about scripts. A script that hangs keeps the heater on
+heater and the pump do not know about scripts. A script that hangs keeps them on
 until you stop or abort it. The heater still holds its limit, see
 :ref:`heater-limit`.
 
