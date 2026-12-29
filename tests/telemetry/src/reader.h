@@ -26,6 +26,21 @@ struct samples {
 	struct sample list[4096];
 };
 
+/* The analog signals: one value in millivolts for each channel */
+struct signals {
+	size_t channels;
+	char names[4][16];
+	char units[4][8];
+	uint64_t period_us;
+	/* The number of messages with samples */
+	size_t blocks;
+	size_t count;
+	struct {
+		uint64_t at;
+		int16_t values[4];
+	} list[1024];
+};
+
 struct change {
 	uint64_t at;
 	char source[16];
@@ -36,6 +51,7 @@ struct change {
 
 extern struct samples temperatures;
 extern struct samples volumes;
+extern struct signals signals;
 extern struct change changes[200];
 extern size_t change_count;
 extern uint32_t lost;

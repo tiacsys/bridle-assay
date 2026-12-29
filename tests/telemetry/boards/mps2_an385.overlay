@@ -9,6 +9,9 @@
 /* This board has no pump hardware: emulate it. */
 #include <bridle-assay/emul-pump.dtsi>
 
+/* This board has no analog signals: emulate them. */
+#include <bridle-assay/emul-measure.dtsi>
+
 /*
  * The timer of this board runs at 25 MHz. Its node has no clock, and the driver
  * then takes 24 MHz.
@@ -27,4 +30,9 @@
 
 &pump_stepper {
 	counter = <&timer0>;
+};
+
+/* Not in the order of the ADC, so that a mix-up of the channels shows. */
+&measure {
+	io-channels = <&measure_adc 2>, <&measure_adc 0>, <&measure_adc 3>, <&measure_adc 1>;
 };
