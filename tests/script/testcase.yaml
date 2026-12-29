@@ -5,6 +5,7 @@ common:
   tags:
     - bridle-assay
     - heater
+    - measure
     - pump
     - script
   platform_allow:
@@ -15,4 +16,7 @@ common:
     - native_sim
     - mps2/an385
 tests:
-  bridle_assay.script: {}
+  bridle_assay.script:
+    # Five minutes in the device. QEMU needs 26 s on a PC, and more than the
+    # 60 s that twister gives on a slow CI runner.
+    timeout: 240
