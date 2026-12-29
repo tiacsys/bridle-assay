@@ -10,7 +10,7 @@ It contains the :doc:`heater <heater>`, the :doc:`syringe pump <pump>` and
 emulated hardware. The scripts
 ``assay``, ``dose``, ``heat``, ``record`` and ``too_hot`` from ``app/scripts/`` are in the
 firmware. The shell has the prompt ``script repl``, only for development
-(``CONFIG_SCRIPT_REPL``). The heater and the pump publish their data, see
+(``CONFIG_SCRIPT_REPL``). The heater, the pump and the measuring publish their data, see
 :doc:`telemetry <telemetry>`. On ``native_sim`` the application also
 :doc:`runs a script from a file <../howto/test-a-script-on-the-pc>`.
 

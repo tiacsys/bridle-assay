@@ -19,6 +19,7 @@ Behavior
   and how many samples are missing.
 * A recording goes to the listeners of ``measure_block_chan`` in blocks of 10
   samples. Nothing is stored in the device.
+* The :doc:`telemetry <telemetry>` gets each sample, also without a recording.
 * A separate thread publishes the blocks, and the state on ``measure_chan``. A
   listener that blocks does not delay the sampling. If 8 blocks wait, the
   service drops new blocks and counts their samples in ``lost``.
@@ -165,6 +166,9 @@ Kconfig options
    * - ``CONFIG_BRIDLE_ASSAY_MEASURE_LUA``
      - ``y`` with the script engine
      - The Lua functions.
+   * - ``CONFIG_BRIDLE_ASSAY_MEASURE_TELEMETRY``
+     - ``y`` with the telemetry
+     - All samples and the states go to the :doc:`telemetry <telemetry>`.
    * - ``CONFIG_BRIDLE_ASSAY_MEASURE_PERIOD_MS``
      - ``10``
      - Time between two samples.
