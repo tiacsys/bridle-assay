@@ -40,9 +40,8 @@ Limits
 * The resolution of the volume is one motor step. The plunger stands at the
   nearest step, at most half a step from the commanded volume. The error does
   not add up over many moves.
-* The model has a syringe with one opening, no valve and no reservoir.
-  ``home()`` pushes out what is left, to the same place as a later move. A real
-  device needs a valve, or an empty syringe at the start.
+* The pump knows no valve. ``home()`` pushes out what is left, to the same place
+  as a later move: with the emulation, into the :doc:`tube <tube>`.
 * The pump counts motor steps. It cannot find a motor that loses steps, except
   at an end switch.
 * The pump finds a stopped motor only if the driver does not finish its steps

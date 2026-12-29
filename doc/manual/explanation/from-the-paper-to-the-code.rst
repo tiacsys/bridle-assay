@@ -130,6 +130,8 @@ not a system function.
      - The ADC emulator of Zephyr
    * - Analog signals
      - ``drivers/emul/signals.c``, commands in ``signals_shell.c``
+   * - Valve and tube
+     - ``drivers/emul/tube.c``, commands in ``tube_shell.c``
    * - Devicetree
-     - ``emul-heater.dtsi``, ``emul-pump.dtsi`` and ``emul-measure.dtsi`` in
-       ``dts/bridle-assay/``. A board without the hardware includes them, for example in ``app/boards/native_sim.overlay``.
+     - ``emul-heater.dtsi``, ``emul-pump.dtsi``, ``emul-measure.dtsi`` and
+       ``emul-tube.dtsi`` in ``dts/bridle-assay/``. A board without the hardware includes them, for example in ``app/boards/native_sim.overlay``.

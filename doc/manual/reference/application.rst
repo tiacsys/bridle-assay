@@ -7,7 +7,8 @@ The application
 The application is in ``app/``. It writes one log line at start, then ``main()`` returns.
 It contains the :doc:`heater <heater>`, the :doc:`syringe pump <pump>` and
 :doc:`measuring <measure>`, with their shell commands, their Lua functions and
-emulated hardware. The scripts
+emulated hardware. A :doc:`tube <tube>` leads from the syringe to the fluid
+detector. The scripts
 ``assay``, ``dose``, ``heat``, ``record`` and ``too_hot`` from ``app/scripts/`` are in the
 firmware. The shell has the prompt ``script repl``, only for development
 (``CONFIG_SCRIPT_REPL``). The heater, the pump and the measuring publish their data, see

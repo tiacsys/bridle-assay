@@ -34,5 +34,6 @@ architecture becomes software with :external+zephyr:doc:`Zephyr <index>` and
    reference/pump
    reference/measure
    reference/telemetry
+   reference/tube
    explanation/functional-architecture
    explanation/from-the-paper-to-the-code
