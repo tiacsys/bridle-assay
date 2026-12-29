@@ -13,7 +13,7 @@ manifest:
     - name: bridle
       path: bridle
       remote: tiacsys
-      revision: 0b49677363ac998ee752a97358eaa932fb683d73
+      revision: a0b1108e14298f4b8ba8672078443b5f27e5a35e
       import:
         # Only the projects that the builds need. Bridle and Zephyr declare
         # many more, mostly HALs of chip vendors. The list applies to all
@@ -22,6 +22,7 @@ manifest:
           - cmsis_6
           - lua
           - lvgl
+          - zcbor
           - zephyr
 
     # The documentation engine. It has no releases yet, so the commit is fixed.
