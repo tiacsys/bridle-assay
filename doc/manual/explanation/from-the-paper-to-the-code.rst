@@ -64,7 +64,8 @@ means that a person or a program reads its state and follows the changes.
      -
 
 The pump has the same parts: ``subsys/pump/pump_shell.c``
-(``CONFIG_BRIDLE_ASSAY_PUMP_SHELL``) and ``pump_chan``.
+(``CONFIG_BRIDLE_ASSAY_PUMP_SHELL``), ``subsys/pump/pump_lua.c``
+(``CONFIG_BRIDLE_ASSAY_PUMP_LUA``) and ``pump_chan``.
 
 To remove a modality, switch its binding off. The system function does not
 change.
@@ -81,8 +82,8 @@ for the script engine:
    :start-at: static const luaL_Reg heater_funcs
    :end-at: SCRIPT_LUA_LIB_DEFINE
 
-A script then calls ``heater.set()``, and a later pump has its own ``set`` or
-``move`` without a clash. As in the paper, the binding knows the system function
+A script then calls ``heater.set()``, and ``pump.stop()`` and ``heater.off()``
+live side by side without a clash. As in the paper, the binding knows the system function
 and the modality, and neither of them calls the binding.
 
 Still, scripts changed the heater itself:
@@ -91,6 +92,9 @@ Still, scripts changed the heater itself:
   and a short fault was lost.
 * Its Kconfig sets the priority of its publisher and of the shell, depending on
   the script engine.
+
+The pump needed only the priorities: its command numbers tell a script binding
+which command is its own.
 
 The emulation
 *************
