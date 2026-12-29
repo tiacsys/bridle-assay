@@ -3,3 +3,4 @@
 
 zephyr_library()
 zephyr_library_sources(pump.c)
+zephyr_library_sources_ifdef(CONFIG_BRIDLE_ASSAY_PUMP_SHELL pump_shell.c)

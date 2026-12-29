@@ -3,5 +3,10 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-/* This board has no heater hardware: emulate it. */
+/* This board has no heater and no pump hardware: emulate them. */
 #include <bridle-assay/emul-heater.dtsi>
+#include <bridle-assay/emul-pump.dtsi>
+
+&pump_stepper {
+	counter = <&counter0>;
+};
