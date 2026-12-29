@@ -27,10 +27,14 @@ System functions
    * - Heat
      - ``subsys/heater/heater.c``, ``include/bridle_assay/heater.h``
      - The shell, scripts, the emulation
+   * - Pump
+     - ``subsys/pump/pump.c``, ``include/bridle_assay/pump.h``
+     - The shell, scripts, the emulation
 
 The heater uses only the sensor API and the GPIO API of Zephyr. Its devicetree
-node selects the sensor and the output. Thus, real hardware needs a different
-devicetree, and no different code.
+node selects the sensor and the output. The pump uses the stepper API and the
+GPIO API. Thus, real hardware needs a different devicetree, and no different
+code.
 
 Modalities and bindings
 ***********************
@@ -59,7 +63,11 @@ means that a person or a program reads its state and follows the changes.
        continues.
      -
 
-To remove a modality, switch its binding off. The heater does not change.
+The pump has the same parts: ``subsys/pump/pump_shell.c``
+(``CONFIG_BRIDLE_ASSAY_PUMP_SHELL``) and ``pump_chan``.
+
+To remove a modality, switch its binding off. The system function does not
+change.
 
 One table for each system function
 ==================================
@@ -103,6 +111,10 @@ not a system function.
      - ``drivers/emul/heater_plant.c``
    * - Commands to make the sensor fail
      - ``drivers/emul/heater_plant_shell.c``
+   * - Motor and end switches
+     - The GPIO emulator and the stepper controller of Zephyr
+   * - Syringe
+     - ``drivers/emul/syringe.c``, commands in ``syringe_shell.c``
    * - Devicetree
-     - ``dts/bridle-assay/emul-heater.dtsi``. A board without the hardware
-       includes it, for example in ``app/boards/native_sim.overlay``.
+     - ``dts/bridle-assay/emul-heater.dtsi`` and ``emul-pump.dtsi``. A board
+       without the hardware includes them, for example in ``app/boards/native_sim.overlay``.

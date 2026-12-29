@@ -5,10 +5,11 @@ The application
 ###############
 
 The application is in ``app/``. It writes one log line at start, then ``main()`` returns.
-It contains the :doc:`heater <heater>` with its shell commands, its Lua
-functions and an emulated heater. The scripts ``assay``, ``heat`` and
-``too_hot`` from ``app/scripts/`` are in the firmware. The shell has the prompt
-``script repl``, only for development (``CONFIG_SCRIPT_REPL``). On ``native_sim`` it also
+It contains the :doc:`heater <heater>` and the :doc:`syringe pump <pump>`, with
+their shell commands and emulated hardware. The heater also has Lua functions.
+The scripts ``assay``, ``heat`` and ``too_hot`` from ``app/scripts/`` are in the
+firmware. The shell has the prompt ``script repl``, only for development
+(``CONFIG_SCRIPT_REPL``). On ``native_sim`` it also
 :doc:`runs a script from a file <../howto/test-a-script-on-the-pc>`.
 
 .. list-table::
@@ -26,9 +27,10 @@ functions and an emulated heater. The scripts ``assay``, ``heat`` and
    * - Tests
      - In ``app/sample.yaml``: ``sample.bridle_assay.boot`` passes if the log line
        shows. ``sample.bridle_assay.heater_shell`` uses the ``heater`` commands.
-       ``sample.bridle_assay.heater_script`` runs the scripts, also from files,
-       and the assay.
-       The other scenarios build without the shell, the engine or a binding.
+       ``sample.bridle_assay.heater_script`` runs the scripts and the assay.
+       ``no_heater_shell`` runs scripts from files.
+       ``pump_shell`` uses the ``pump`` commands. The other scenarios build
+       without the shell, the engine or a binding.
 
 The repository is a :external+zephyr:doc:`Zephyr module <develop/modules>` with
 the name ``bridle-assay``. Its file ``west.yml`` pins Bridle and zdocs to a
