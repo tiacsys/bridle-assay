@@ -1,0 +1,44 @@
+/*
+ * SPDX-FileCopyrightText: 2026 TiaC Systems
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
+ * An emulated syringe pump. A board that includes this file also gives the
+ * stepper controller a counter: &pump_stepper { counter = <...>; };
+ */
+
+#include <zephyr/dt-bindings/gpio/gpio.h>
+
+/ {
+	pump_gpio: pump-gpio {
+		compatible = "zephyr,gpio-emul";
+		rising-edge;
+		falling-edge;
+		ngpios = <4>;
+		gpio-controller;
+		#gpio-cells = <2>;
+	};
+
+	pump_stepper: pump-stepper {
+		compatible = "zephyr,gpio-step-dir-stepper-ctrl";
+		step-gpios = <&pump_gpio 0 GPIO_ACTIVE_HIGH>;
+		dir-gpios = <&pump_gpio 1 GPIO_ACTIVE_HIGH>;
+	};
+
+	pump: pump {
+		compatible = "tiac,assay-pump";
+		stepper = <&pump_stepper>;
+		empty-gpios = <&pump_gpio 2 GPIO_ACTIVE_HIGH>;
+		full-gpios = <&pump_gpio 3 GPIO_ACTIVE_HIGH>;
+		syringe-microliter = <10000>;
+		microsteps-per-milliliter = <400>;
+		max-flow-rate-microliter-per-second = <2000>;
+		switch-distance-microliter = <100>;
+	};
+
+	pump-syringe {
+		compatible = "tiac,assay-syringe";
+		pump = <&pump>;
+	};
+};

@@ -1,0 +1,63 @@
+# SPDX-FileCopyrightText: 2026 TiaC Systems
+# SPDX-License-Identifier: Apache-2.0
+
+menuconfig BRIDLE_ASSAY_PUMP
+	bool "Syringe pump"
+	depends on DT_HAS_TIAC_ASSAY_PUMP_ENABLED
+	select GPIO
+	select STEPPER
+	select ZBUS
+	help
+	  The system function "pump". It moves a volume with a syringe that a
+	  stepper motor drives. The devicetree node selects the parts.
+
+if BRIDLE_ASSAY_PUMP
+
+config BRIDLE_ASSAY_PUMP_THREAD_PRIORITY
+	int "Priority of the control thread"
+	range -16 -1
+	default -2
+	help
+	  A cooperative priority. Thus, normal threads cannot delay the pump.
+
+config BRIDLE_ASSAY_PUMP_THREAD_STACK_SIZE
+	int "Stack size of the control thread"
+	default 1024
+	help
+	  Stack of the thread that ends each command.
+
+config BRIDLE_ASSAY_PUMP_PUBLISHER_PRIORITY
+	int "Priority of the publisher thread"
+	range 0 14
+	default 13 if SCRIPT
+	default 14
+	help
+	  A preemptible priority for the thread that publishes the state on the
+	  zbus channel. The default is the lowest one, or one level above the
+	  script engine, so that a busy script does not stop the messages. With
+	  a shell, the shell is above this thread. Thus, a listener that spins
+	  cannot stop the shell.
+
+config BRIDLE_ASSAY_PUMP_PUBLISHER_STACK_SIZE
+	int "Stack size of the publisher thread"
+	default 1024
+	help
+	  Listeners of the pump channel run on this stack.
+
+module = BRIDLE_ASSAY_PUMP
+module-str = pump
+source "subsys/logging/Kconfig.template.log_config"
+
+# The shell has the lowest priority too. It must be above the publisher.
+if SHELL
+
+configdefault SHELL_THREAD_PRIORITY_OVERRIDE
+	default y
+
+configdefault SHELL_THREAD_PRIORITY
+	default 12 if SCRIPT
+	default 13
+
+endif # SHELL
+
+endif # BRIDLE_ASSAY_PUMP
