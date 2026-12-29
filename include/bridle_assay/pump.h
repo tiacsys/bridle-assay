@@ -170,8 +170,15 @@ enum pump_result pump_command_result(uint32_t command);
  * After a stopped move, the pump knows the volume it moved. The exact value is
  * in the state when the control thread ran. Before that, an interrupt, a caller
  * with interrupts locked or a cooperative thread can read one step less.
+ *
+ * With an error, the motor can still run. The pump then has the fault
+ * PUMP_FAULT_MOTOR, or PUMP_FAULT_DEVICE as before.
+ *
+ * @retval 0 The motor stands.
+ * @retval -ENODEV A device of the pump is not ready.
+ * @return Another negative error of the stepper controller.
  */
-void pump_stop(void);
+int pump_stop(void);
 
 /**
  * @brief Read the state

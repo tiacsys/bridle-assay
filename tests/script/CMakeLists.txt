@@ -15,3 +15,11 @@ if(NOT libs)
   message(FATAL_ERROR "no library of the heater")
 endif()
 target_compile_options(${libs} PRIVATE -include ${CMAKE_CURRENT_SOURCE_DIR}/src/fault.h)
+
+# The pump calls the test instead of stepper_ctrl_stop().
+get_property(libs GLOBAL PROPERTY ZEPHYR_LIBS)
+list(FILTER libs INCLUDE REGEX "subsys__pump$")
+if(NOT libs)
+  message(FATAL_ERROR "no library of the pump")
+endif()
+target_compile_options(${libs} PRIVATE -include ${CMAKE_CURRENT_SOURCE_DIR}/src/pump_fault.h)

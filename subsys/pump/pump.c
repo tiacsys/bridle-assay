@@ -467,13 +467,19 @@ enum pump_result pump_command_result(uint32_t number)
 	return result;
 }
 
-void pump_stop(void)
+int pump_stop(void)
 {
+	int rc = -ENODEV;
+
 	K_SPINLOCK(&lock) {
 		/* A movement that ended already counts as ended. */
 		update();
 		if (state.fault != PUMP_FAULT_DEVICE) {
-			(void)stepper_ctrl_stop(stepper);
+			rc = stepper_ctrl_stop(stepper);
+			if (rc != 0) {
+				fail(PUMP_FAULT_MOTOR);
+				K_SPINLOCK_BREAK;
+			}
 		}
 		if (state.activity != PUMP_IDLE) {
 			if (state.activity == PUMP_MOVING) {
@@ -485,6 +491,8 @@ void pump_stop(void)
 	}
 
 	wake_threads();
+
+	return rc;
 }
 
 void pump_get(struct pump_state *out)

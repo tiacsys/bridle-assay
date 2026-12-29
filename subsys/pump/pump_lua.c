@@ -127,8 +127,7 @@ static int command_error(lua_State *L, int rc)
 	case -EPERM:
 		return luaL_error(L, "pump: not homed, use pump.home()");
 	case -ERANGE:
-		return luaL_error(L,
-				  "pump: the volume does not fit, the syringe holds %f of %f ml",
+		return luaL_error(L, "pump: the volume does not fit, the syringe holds %f of %f ml",
 				  (double)state.volume_ul / 1000, (double)pump_capacity() / 1000);
 	default:
 		return luaL_error(L, "pump: %s", fault_name(state.fault));
@@ -203,12 +202,16 @@ static int l_move(lua_State *L)
 static int l_stop(lua_State *L)
 {
 	struct own_command *own;
+	int rc;
 
 	check_end(L, 0);
 	own = own_command(L);
 	/* A command that the script stops itself counts as ended. */
 	look(own);
-	pump_stop();
+	rc = pump_stop();
+	if (rc != 0) {
+		return luaL_error(L, "pump: cannot stop (error %d)", rc);
+	}
 	if (own->number != 0 && own->result == PUMP_RUNNING) {
 		own->result = PUMP_FINISHED;
 	}

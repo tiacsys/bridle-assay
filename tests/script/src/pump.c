@@ -6,7 +6,9 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include <zephyr/drivers/stepper/stepper_ctrl.h>
 #include <zephyr/kernel.h>
+#include <zephyr/shell/shell_dummy.h>
 #include <zephyr/ztest.h>
 
 #include <bridle/script/lua.h>
@@ -71,7 +73,25 @@ static int l_other_break(lua_State *L)
 	return 0;
 }
 
+static bool stop_broken;
+
+/* Takes the place of stepper_ctrl_stop() in the pump. */
+int test_stepper_stop(const struct device *dev)
+{
+	return stop_broken ? -EIO : stepper_ctrl_stop(dev);
+}
+
+static int l_other_break_stop(lua_State *L)
+{
+	ARG_UNUSED(L);
+
+	stop_broken = true;
+
+	return 0;
+}
+
 static const luaL_Reg other_funcs[] = {
+	{"break_stop", l_other_break_stop},
 	{"break_switch", l_other_break},
 	{"home", l_other_home},
 	{"idle", l_other_idle},
@@ -101,6 +121,7 @@ static void before(void *fixture)
 {
 	ARG_UNUSED(fixture);
 
+	stop_broken = false;
 	abort_script();
 	pump_stop();
 	heater_off();
@@ -193,8 +214,7 @@ ZTEST(pump_script, test_somebody_else_moves_after_the_own_command)
 	     "assert(pump.finished() == true)\n");
 	/* A command of somebody else never counts as the own one. */
 	done("wait_until(other.idle)\n"
-	     "pump.move(1)\n" WAIT
-	     "other.move(2000)\n"
+	     "pump.move(1)\n" WAIT "other.move(2000)\n"
 	     "assert(pump.finished() == true)\n");
 	/* The pump refuses the own command: nothing to mistake. */
 	expect_error("wait_until(other.idle) other.move(1000)\npump.move(1)", "t:2: pump: busy");
@@ -297,4 +317,19 @@ ZTEST(pump_script, test_heat_and_pump_at_the_same_time)
 	zassert_equal(syringe_get_volume(), 5000);
 	/* Heating takes about 4.5 s and pumping 2.5 s: not one after the other. */
 	zassert_true(k_uptime_get() - begin < 6000);
+}
+
+ZTEST(pump_script, test_stop_reports_a_failed_controller)
+{
+	expect_error(HOME "other.break_stop()\npump.stop()", "t:3: pump: cannot stop (error -5)");
+	zassert_equal(get().fault, PUMP_FAULT_MOTOR);
+}
+
+ZTEST(pump_script, test_shell_stop_reports_a_failed_controller)
+{
+	const struct shell *sh = shell_backend_dummy_get_ptr();
+
+	WAIT_FOR(shell_ready(sh), 1000000, k_msleep(10));
+	stop_broken = true;
+	zassert_equal(shell_execute_cmd(sh, "pump stop"), -EIO);
 }

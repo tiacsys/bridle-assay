@@ -122,13 +122,17 @@ static int cmd_move(const struct shell *sh, size_t argc, char **argv)
 
 static int cmd_stop(const struct shell *sh, size_t argc, char **argv)
 {
-	ARG_UNUSED(sh);
+	int rc;
+
 	ARG_UNUSED(argc);
 	ARG_UNUSED(argv);
 
-	pump_stop();
+	rc = pump_stop();
+	if (rc != 0) {
+		shell_error(sh, "Cannot stop: error %d", rc);
+	}
 
-	return 0;
+	return rc;
 }
 
 static int cmd_status(const struct shell *sh, size_t argc, char **argv)
