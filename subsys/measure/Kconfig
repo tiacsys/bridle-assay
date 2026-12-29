@@ -85,6 +85,15 @@ config BRIDLE_ASSAY_MEASURE_LUA
 	  the functions "start", "stop", "finished", "missed", "fluid" and
 	  "value".
 
+config BRIDLE_ASSAY_MEASURE_TELEMETRY
+	bool "Measuring in the telemetry"
+	default y
+	depends on TELEMETRY
+	select BRIDLE_ASSAY_MEASURE_OBSERVER
+	help
+	  Publish each sample of all channels, also without a recording, and the
+	  states "recording", "fluid" and "fault".
+
 config BRIDLE_ASSAY_MEASURE_OBSERVER
 	bool
 	help
