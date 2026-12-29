@@ -144,5 +144,6 @@ What next
 
 * :doc:`Heat with a script <heat-with-a-script>`
 * :doc:`Pump with a script <pump-with-a-script>`
+* :doc:`Run the complete assay <full-assay>`
 * :doc:`Test your own script on the PC <../howto/test-a-script-on-the-pc>`
 * :doc:`The reference of the heater <../reference/heater>`
