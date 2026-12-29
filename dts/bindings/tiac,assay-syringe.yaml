@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: 2026 TiaC Systems
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  Emulated syringe on emulated GPIOs. It counts the step pulses on its own and
+  switches the end switches of the pump.
+
+compatible: "tiac,assay-syringe"
+
+properties:
+  pump:
+    type: phandle
+    required: true
+    description: The pump whose stepper and switches the syringe is wired to.
+
+  initial-microliter:
+    type: int
+    default: 3000
+    description: Volume in the syringe at start. The pump does not know it.

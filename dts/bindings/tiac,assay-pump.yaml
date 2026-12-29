@@ -1,0 +1,56 @@
+# SPDX-FileCopyrightText: 2026 TiaC Systems
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  Syringe pump: a stepper motor moves the plunger, and an end switch is at
+  each end. The syringe is empty at volume 0.
+
+compatible: "tiac,assay-pump"
+
+properties:
+  stepper:
+    type: phandle
+    required: true
+    description: |
+      Stepper motion controller of the plunger. A positive step draws liquid
+      into the syringe. For an exact flow rate, give it a counter.
+
+  empty-gpios:
+    type: phandle-array
+    required: true
+    description: |
+      End switch at the empty end. Active while the plunger is there. Its GPIO
+      driver must not block, and it must have interrupts.
+
+  full-gpios:
+    type: phandle-array
+    required: true
+    description: End switch at the full end, like empty-gpios.
+
+  syringe-microliter:
+    type: int
+    required: true
+    description: Volume that the syringe holds. The pump never goes beyond it.
+
+  microsteps-per-milliliter:
+    type: int
+    required: true
+    description: Steps of the stepper controller that move 1 ml.
+
+  max-flow-rate-microliter-per-second:
+    type: int
+    required: true
+    description: Highest flow rate that the hardware can do.
+
+  homing-flow-rate-microliter-per-second:
+    type: int
+    description: |
+      Flow rate while the pump looks for the end switch. Default: the highest
+      flow rate.
+
+  switch-distance-microliter:
+    type: int
+    required: true
+    description: |
+      Each end switch closes this far outside the syringe volume. For example,
+      the empty switch closes at -100 with the value 100.
