@@ -8,6 +8,10 @@ project(bridle_assay LANGUAGES C)
 
 target_sources(app PRIVATE src/main.c)
 
+if(CONFIG_SCRIPT AND CONFIG_BRIDLE_ASSAY_HEATER)
+  target_sources(app PRIVATE src/outputs_off.c)
+endif()
+
 if(CONFIG_BRIDLE_ASSAY_SCRIPT_FILE)
   # The bottom part uses the PC: it is built with the runner of native_sim.
   target_sources(app PRIVATE src/script_file.c)
@@ -16,6 +20,7 @@ endif()
 
 # Put the scripts into the firmware. Without CONFIG_SCRIPT, this does nothing.
 bridle_script(
+  scripts/assay.lua
   scripts/heat.lua
   scripts/too_hot.lua
 )

@@ -33,6 +33,7 @@ tests:
     harness_config:
       pytest_root:
         - pytest/test_heater_script.py
+        - pytest/test_assay.py
         - pytest/test_script_stop.py
     extra_configs:
       - platform:native_sim/native:CONFIG_UART_NATIVE_PTY_0_ON_STDINOUT=y
