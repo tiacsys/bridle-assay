@@ -15,6 +15,8 @@
 
 #include <bridle_assay/measure.h>
 
+#include "measure_observer.h"
+
 LOG_MODULE_REGISTER(measure, CONFIG_BRIDLE_ASSAY_MEASURE_LOG_LEVEL);
 
 BUILD_ASSERT(DT_NUM_INST_STATUS_OKAY(DT_DRV_COMPAT) == 1, "one measuring service is possible");
@@ -107,6 +109,7 @@ static void end_recording(enum measure_result result)
 	state.result = result;
 	results[state.recording % HISTORY].result = result;
 	results[state.recording % HISTORY].missed = state.missed;
+	measure_observe_state(now_us(), &state);
 }
 
 /* Call with the lock. */
@@ -115,6 +118,8 @@ static void adc_failed(void)
 	state.fault = MEASURE_FAULT_ADC;
 	if (state.activity == MEASURE_RECORDING) {
 		end_recording(MEASURE_FAILED);
+	} else {
+		measure_observe_state(now_us(), &state);
 	}
 }
 
@@ -130,14 +135,17 @@ static void look_for_samples(void)
 }
 
 /* Call with the lock. Two thresholds, so that noise cannot switch back. */
-static void detect_fluid(uint64_t time_us)
+static bool detect_fluid(uint64_t time_us)
 {
 	int16_t value = values[FLUID_CHANNEL];
 
 	if (state.fluid ? value <= FLUID_OFF : value >= FLUID_ON) {
 		state.fluid = !state.fluid;
 		state.fluid_us = time_us;
+		return true;
 	}
+
+	return false;
 }
 
 /* Call with the lock. */
@@ -176,12 +184,20 @@ static void take(uint64_t time_us, const int16_t *sample, bool exact)
 {
 	uint64_t current = time_us / PERIOD_US;
 	uint32_t skipped;
+	bool repaired;
 
 	if (sample != NULL) {
 		memcpy(values, sample, sizeof(values));
 		last_answer_us = time_us;
+		/* The observer gets exact times only. */
+		if (exact) {
+			measure_observe_sample(time_us, values);
+		}
+		repaired = state.fault != MEASURE_FAULT_NONE;
 		state.fault = MEASURE_FAULT_NONE;
-		detect_fluid(time_us);
+		if (detect_fluid(time_us) || repaired) {
+			measure_observe_state(time_us, &state);
+		}
 	}
 
 	/* The recording begins with the first sampling time after the command. */
@@ -288,6 +304,7 @@ const char *measure_channel_name(size_t channel)
 
 int measure_start(uint32_t duration_ms, uint32_t *recording)
 {
+	uint64_t now;
 	int rc = 0;
 
 	if (duration_ms < CONFIG_BRIDLE_ASSAY_MEASURE_PERIOD_MS ||
@@ -314,7 +331,10 @@ int measure_start(uint32_t duration_ms, uint32_t *recording)
 			state.missed = 0;
 			state.lost = 0;
 			position = 0;
-			first = now_us() / PERIOD_US + 1;
+			/* One time for both, so that no sample comes before the start. */
+			now = now_us();
+			first = now / PERIOD_US + 1;
+			measure_observe_state(now, &state);
 			length = DIV_ROUND_UP(duration_ms, CONFIG_BRIDLE_ASSAY_MEASURE_PERIOD_MS);
 			if (recording != NULL) {
 				*recording = state.recording;
@@ -500,6 +520,8 @@ static int measure_init(void)
 		state.fault = MEASURE_FAULT_DEVICE;
 		k_sem_give(&change);
 	}
+	/* The first state. With a good ADC, its fault ends with the first sample. */
+	measure_observe_state(now_us(), &state);
 
 	k_thread_create(&publisher_thread, publisher_stack, K_THREAD_STACK_SIZEOF(publisher_stack),
 			publish, NULL, NULL, NULL, CONFIG_BRIDLE_ASSAY_MEASURE_PUBLISHER_PRIORITY,
