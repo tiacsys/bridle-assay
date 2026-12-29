@@ -55,6 +55,11 @@ struct heater_state {
 	bool reached;
 	/** Current fault. A fault switches the heater off. */
 	enum heater_fault fault;
+	/**
+	 * Fault that switched the heater off. It stays after the fault is gone,
+	 * until the next heater_set() or heater_off().
+	 */
+	enum heater_fault trip;
 };
 
 /**

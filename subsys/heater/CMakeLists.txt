@@ -4,3 +4,4 @@
 zephyr_library()
 zephyr_library_sources(heater.c)
 zephyr_library_sources_ifdef(CONFIG_BRIDLE_ASSAY_HEATER_SHELL heater_shell.c)
+zephyr_library_sources_ifdef(CONFIG_BRIDLE_ASSAY_HEATER_LUA heater_lua.c)
