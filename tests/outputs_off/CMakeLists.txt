@@ -8,6 +8,9 @@ project(bridle_assay_outputs_off LANGUAGES C)
 
 target_sources(app PRIVATE src/main.c ../../app/src/outputs_off.c)
 
+# The script of the application, unchanged
+bridle_script(../../app/scripts/assay.lua)
+
 # The heater and the pump call the test instead of their drivers.
 get_property(libs GLOBAL PROPERTY ZEPHYR_LIBS)
 list(FILTER libs INCLUDE REGEX "subsys__(heater|pump)$")

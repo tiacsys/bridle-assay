@@ -6,6 +6,7 @@
 import re
 import time
 
+import pytest
 from twister_harness import DeviceAdapter, Shell
 
 
@@ -30,7 +31,9 @@ def assert_no_power(shell: Shell):
 
 
 def warm_up(dut: DeviceAdapter, shell: Shell):
-    """Start the assay and return while it heats."""
+    """Start the assay and return while it heats. The pump moves then, too."""
+    if dut.device_config.type != 'native':
+        pytest.skip('the timing of the pump is not reliable in QEMU')
     dut.write(b'script start assay\n')
     lines(dut, 'start at ')
     time.sleep(1)
@@ -38,13 +41,19 @@ def warm_up(dut: DeviceAdapter, shell: Shell):
 
 
 def test_assay(dut: DeviceAdapter, shell: Shell):
+    if dut.device_config.type != 'native':
+        pytest.skip('the timing of the pump is not reliable in QEMU')
     dut.write(b'script start assay\n')
     text = lines(dut, 'script assay: (done|failed)')
     assert 'script assay: done' in text
+    assert 'filled: 5.0 ml' in text and 'added: 5 ml' in text, text
     warm = re.search(r'warm: (\d+\.\d+) C', text)
     cold = re.search(r'cold: (\d+\.\d+) C', text)
     assert warm and abs(float(warm[1]) - 37) <= 0.6, text
     assert cold and float(cold[1]) < 30, text
+    # The emulated syringe tells what the motor really did: it is empty again.
+    syringe = '\n'.join(shell.exec_command('syringe status'))
+    assert 'volume: 0 ul' in syringe, syringe
     assert_no_power(shell)
 
 

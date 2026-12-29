@@ -40,6 +40,9 @@ Limits
 * The resolution of the volume is one motor step. The plunger stands at the
   nearest step, at most half a step from the commanded volume. The error does
   not add up over many moves.
+* The model has a syringe with one opening, no valve and no reservoir.
+  ``home()`` pushes out what is left, to the same place as a later move. A real
+  device needs a valve, or an empty syringe at the start.
 * The pump counts motor steps. It cannot find a motor that loses steps, except
   at an end switch.
 * The pump finds a stopped motor only if the driver does not finish its steps
@@ -218,8 +221,10 @@ On ``mps2/an385``, two things in Zephyr need help:
 * ``counter_start()`` switches the interrupt of the timer off. The pump sets
   the step interval again after each start.
 
-In QEMU (``mps2/an385``), a busy PC loses step interrupts, and the pump
-reports a motor failure. Test the timing on ``native_sim``.
+In QEMU (``mps2/an385``) without instruction counting
+(``CONFIG_QEMU_ICOUNT=n``, as the application sets it), a busy PC loses step
+interrupts, and the pump reports a motor failure. Test the timing on
+``native_sim``.
 
 On all boards, a stop while the interrupt of the step timer is pending makes
 one step that the stepper controller does not count. The pump stops the

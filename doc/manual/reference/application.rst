@@ -57,8 +57,9 @@ An error ends ``teardown()`` too: if ``pump.stop()`` or ``heater.off()`` fails
 there, the lines after it do not run. The application then switches off each
 output on its own.
 
-``heater`` and ``pump`` commands of the shell are not touched when no script
-runs. The file
+While no script runs, the ``heater`` and ``pump`` commands of the shell work as
+usual. But a script that does not end as ``done``, and each prompt, also switch
+off what such a command started before. The file
 is ``app/src/outputs_off.c``. It uses the report of the script engine, so the
 heater and the pump do not know about scripts. A script that hangs keeps them on
 until you stop or abort it. The heater still holds its limit, see

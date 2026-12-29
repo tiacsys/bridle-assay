@@ -8,6 +8,7 @@
  * app/src/outputs_off.c. Each test looks at the emulated hardware.
  */
 
+#include <stdio.h>
 #include <string.h>
 
 #include <zephyr/drivers/gpio.h>
@@ -32,15 +33,41 @@ LOG_MODULE_REGISTER(bridle_assay, CONFIG_BRIDLE_ASSAY_LOG_LEVEL);
 
 static K_SEM_DEFINE(ended, 0, 1);
 static enum script_result result;
+static char message[CONFIG_SCRIPT_MESSAGE_SIZE];
 
 static void on_ended(const struct script_report *report)
 {
 	result = report->result;
+	strncpy(message, report->message, sizeof(message) - 1);
 	k_sem_give(&ended);
 }
 
+static K_SEM_DEFINE(ready, 0, 1);
+/* What the emulated syringe held when the assay said so. */
+static int32_t filled_ul;
+static int32_t added_ul;
+/* Somebody else moves this volume when the assay prints a line with this start. */
+static const char *foreign_at;
+static int32_t foreign_ul;
+
+static void on_output(const struct script *script, const char *line)
+{
+	ARG_UNUSED(script);
+
+	if (foreign_at != NULL && strncmp(line, foreign_at, strlen(foreign_at)) == 0) {
+		(void)pump_move(foreign_ul, pump_max_rate(), NULL);
+	}
+	if (strcmp(line, "go") == 0) {
+		k_sem_give(&ready);
+	} else if (strncmp(line, "filled:", 7) == 0) {
+		filled_ul = syringe_get_volume();
+	} else if (strncmp(line, "added:", 6) == 0) {
+		added_ul = syringe_get_volume();
+	}
+}
+
 /* The name sorts after the listener of the application. */
-SCRIPT_LISTENER_DEFINE(test_ended, NULL, on_ended);
+SCRIPT_LISTENER_DEFINE(test_ended, on_output, on_ended);
 
 static void start(const char *text)
 {
@@ -328,4 +355,138 @@ ZTEST(outputs_off, test_a_heater_that_does_not_switch_off_does_not_keep_the_pump
 	zassert_ok(script_abort());
 	expect_end(SCRIPT_ABORTED);
 	assert_pump_stands();
+}
+
+/* The assay with a main() of the test. Its setup() and teardown() stay. */
+static void start_assay_with(const char *more)
+{
+	static char text[4096];
+	const struct script *assay = script_find("assay");
+
+	zassert_not_null(assay);
+	zassert_true(assay->size + strlen(more) < sizeof(text));
+	memcpy(text, assay->text, assay->size);
+	strcpy(&text[assay->size], more);
+	start(text);
+}
+
+static void run_assay(const char *at, int32_t foreign, enum script_result expected)
+{
+	filled_ul = -1;
+	added_ul = -1;
+	foreign_at = at;
+	foreign_ul = foreign;
+	k_sem_reset(&ended);
+	zassert_ok(script_start(script_find("assay")));
+	zassert_ok(k_sem_take(&ended, K_SECONDS(120)), "the assay does not end");
+	foreign_at = NULL;
+	zassert_equal(result, expected, "%s", message);
+}
+
+ZTEST(outputs_off, test_the_assay_moves_the_liquid)
+{
+	run_assay(NULL, 0, SCRIPT_DONE);
+	zassert_equal(filled_ul, 5000, "%d", filled_ul);
+	zassert_equal(added_ul, 0, "%d", added_ul);
+}
+
+/* Somebody else changes the volume: the assay must not add a wrong one. */
+ZTEST(outputs_off, test_the_assay_refuses_a_wrong_volume)
+{
+	run_assay("filled:", 1000, SCRIPT_FAILED);
+	zassert_not_null(strstr(message, "holds 6.0 ml, not 5"), "%s", message);
+	zassert_equal(syringe_get_volume(), 6000, "the assay moved a wrong volume");
+	before(NULL);
+	run_assay("filled:", -1000, SCRIPT_FAILED);
+	zassert_not_null(strstr(message, "holds 4.0 ml, not 5"), "%s", message);
+}
+
+/* Somebody else draws the liquid back out of the sample. */
+ZTEST(outputs_off, test_the_assay_refuses_liquid_that_came_back)
+{
+	run_assay("added:", 5000, SCRIPT_FAILED);
+	zassert_not_null(strstr(message, "holds 5.0 ml, not 0"), "%s", message);
+}
+
+/* Each step of the assay, and what it needs before. */
+static const struct step {
+	const char *before;
+	const char *step;
+	bool pumps;
+} steps[] = {
+	{"", "heat() sleep(100)", false},
+	{"heat()", "fill()", true},
+	{"heat()", "warm_up()", false},
+	{"heat() fill()", "add_liquid()", true},
+	{"heat()", "incubate()", false}, /* Nothing to cool down without warming up. */
+	{"heat() warm_up()", "cool_down()", false},
+};
+
+enum end {
+	END_STOP,
+	END_ABORT,
+	END_ERROR,
+};
+
+enum broken {
+	BROKEN_NONE,
+	BROKEN_HEATER,
+	BROKEN_PUMP,
+};
+
+static void end_in_step(const struct step *step, enum end end, enum broken broken,
+			enum script_result expected)
+{
+	char more[200];
+
+	before(NULL);
+	snprintf(more, sizeof(more), "function main() %s print('go') %s %s end", step->before,
+		 end == END_ERROR ? "spawn(function() sleep(0.5) error('x') end)" : "", step->step);
+	k_sem_reset(&ready);
+	start_assay_with(more);
+	zassert_ok(k_sem_take(&ready, K_SECONDS(60)), "%s: not reached", step->step);
+	k_msleep(300);
+	if (step->pumps) {
+		zassert_not_equal(activity(), PUMP_IDLE, "%s: the pump stands", step->step);
+	}
+	pin_broken = broken == BROKEN_HEATER;
+	stop_broken = broken == BROKEN_PUMP;
+	if (end == END_STOP) {
+		zassert_ok(script_stop(), "%s", step->step);
+	} else if (end == END_ABORT) {
+		zassert_ok(script_abort(), "%s", step->step);
+	}
+	zassert_ok(k_sem_take(&ended, K_SECONDS(10)), "%s", step->step);
+
+	/* A broken driver can turn a stop into a failure, but never into "done". */
+	if (broken == BROKEN_NONE) {
+		zassert_equal(result, expected, "%s: %s %s", step->step, script_result_name(result),
+			      message);
+	} else {
+		zassert_not_equal(result, SCRIPT_DONE, "%s", step->step);
+	}
+	if (broken != BROKEN_HEATER) {
+		assert_no_power();
+	}
+	if (broken != BROKEN_PUMP) {
+		assert_pump_stands();
+	}
+}
+
+/*
+ * A stop, an abort and an error during each step, also with one driver broken at
+ * that moment. The other output must still be off.
+ */
+ZTEST(outputs_off, test_each_end_in_each_step_of_the_assay)
+{
+	static const enum script_result expected[] = {SCRIPT_STOPPED, SCRIPT_ABORTED,
+						      SCRIPT_FAILED};
+
+	ARRAY_FOR_EACH_PTR(steps, step) {
+		for (enum end end = END_STOP; end <= END_ERROR; end++) {
+			for (enum broken broken = BROKEN_NONE; broken <= BROKEN_PUMP; broken++) {
+				end_in_step(step, end, broken, expected[end]);
+			}
+		}
+	}
 }
