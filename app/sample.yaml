@@ -80,3 +80,10 @@ tests:
     extra_configs:
       - CONFIG_BRIDLE_ASSAY_MEASURE_SHELL=n
       - CONFIG_BRIDLE_ASSAY_PUMP_SHELL=n
+  # Without a browser, there is nothing to check.
+  sample.bridle_assay.live_view:
+    build_only: true
+    # The configuration uses the sockets of the PC.
+    filter: CONFIG_ARCH_POSIX
+    extra_args:
+      - EXTRA_CONF_FILE=live-view.conf
