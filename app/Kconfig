@@ -7,4 +7,11 @@ module = BRIDLE_ASSAY
 module-str = Bridle Assay
 source "subsys/logging/Kconfig.template.log_config"
 
+config BRIDLE_ASSAY_SCRIPT_FILE
+	bool "Run a script from a file of the PC"
+	default y
+	depends on SCRIPT && NATIVE_LIBRARY
+	help
+	  Add the options --script and --script-timeout to zephyr.exe.
+
 source "Kconfig.zephyr"
