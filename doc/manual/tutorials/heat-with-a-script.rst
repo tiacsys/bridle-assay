@@ -55,7 +55,8 @@ You need a workspace from :doc:`first-steps`. If the workspace is older, run
    Repair the sensor with ``heater_plant sensor ok``.
 
 ``script stop`` ends a running script and runs its ``teardown()``. ``script
-abort`` ends it without ``teardown()``: the heater then stays as it is.
+abort`` ends it without ``teardown()``. The application switches the heater
+off after both, see :ref:`outputs-off`.
 
 To stop the application, press ``Ctrl-C`` in the first window.
 

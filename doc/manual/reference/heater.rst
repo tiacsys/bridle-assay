@@ -60,6 +60,8 @@ the control loop or the shell. Then neither ``script stop`` nor ``script abort``
 ends the script, ``teardown()`` does not run, and the heater stays on until the
 listener returns. ``heater off`` still switches it off.
 
+.. _heater-limit:
+
 The limit
 *********
 
@@ -94,6 +96,8 @@ Shell commands
      - Emulation only: each measurement fails.
    * - ``heater_plant sensor ok``
      - Emulation only: the sensor works again.
+   * - ``heater_plant status``
+     - Emulation only: whether the element has power, and the temperature.
 
 Lua functions
 *************
@@ -130,7 +134,8 @@ After a short sensor failure, only ``reached()`` raises an error. A wait on
 
 The heater tells the engine about each change, so ``wait_until`` sees it soon.
 ``script stop`` runs the ``teardown()`` of the script, ``script abort`` does
-not. The script binding itself never switches the heater off.
+not. The script binding itself never switches the heater off. The application
+does, see :ref:`outputs-off`.
 
 Kconfig options
 ***************
