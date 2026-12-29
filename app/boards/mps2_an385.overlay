@@ -3,8 +3,9 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-/* This board has no heater and no pump hardware: emulate them. */
+/* This board has no hardware of the assay: emulate it. */
 #include <bridle-assay/emul-heater.dtsi>
+#include <bridle-assay/emul-measure.dtsi>
 #include <bridle-assay/emul-pump.dtsi>
 
 /*

@@ -65,9 +65,11 @@ tests:
     harness_config:
       pytest_root:
         - pytest/test_pump_shell.py
+        - pytest/test_measure_shell.py
     extra_configs:
       - platform:native_sim/native:CONFIG_UART_NATIVE_PTY_0_ON_STDINOUT=y
       - platform:native_sim/native/64:CONFIG_UART_NATIVE_PTY_0_ON_STDINOUT=y
   sample.bridle_assay.no_pump_shell:
     extra_configs:
+      - CONFIG_BRIDLE_ASSAY_MEASURE_SHELL=n
       - CONFIG_BRIDLE_ASSAY_PUMP_SHELL=n
