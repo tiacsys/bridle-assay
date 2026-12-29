@@ -100,10 +100,14 @@ int heater_set(int32_t target_mc);
 /**
  * @brief Switch the heater off
  *
- * The element is off when the function returns, also if the control thread
- * waits for the sensor.
+ * The function switches the element off before it returns, also if the control
+ * thread waits for the sensor. With an error, the element can still have power.
+ *
+ * @retval 0 The element has no power.
+ * @retval -ENODEV The output of the element is not ready.
+ * @return Another negative error of the GPIO driver.
  */
-void heater_off(void);
+int heater_off(void);
 
 /**
  * @brief Read the state

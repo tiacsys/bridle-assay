@@ -96,13 +96,17 @@ static int cmd_set(const struct shell *sh, size_t argc, char **argv)
 
 static int cmd_off(const struct shell *sh, size_t argc, char **argv)
 {
-	ARG_UNUSED(sh);
+	int rc;
+
 	ARG_UNUSED(argc);
 	ARG_UNUSED(argv);
 
-	heater_off();
+	rc = heater_off();
+	if (rc != 0) {
+		shell_error(sh, "Cannot switch off: error %d", rc);
+	}
 
-	return 0;
+	return rc;
 }
 
 static int cmd_status(const struct shell *sh, size_t argc, char **argv)

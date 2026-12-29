@@ -19,6 +19,8 @@ Behavior
   start again on its own. ``trip`` in the state keeps the fault that switched
   the heater off, until the next command.
 * ``heater_off()`` switches the element off itself, also if the sensor hangs.
+  If the GPIO driver fails, the element can keep its power. Then
+  ``heater_off()``, ``heater.off()`` and ``heater off`` report an error.
   Only the control thread switches it on.
 * If a device is not ready at start, the element stays off and the fault stays.
 * A separate thread publishes the state on ``heater_chan``. A listener that
@@ -107,7 +109,7 @@ A script has the table ``heater``. Temperatures are in °C.
      - Sets a target, switches the heater on and returns at once. Error: the
        target is out of range, or the heater has a fault.
    * - ``heater.off()``
-     - Switches the heater off.
+     - Switches the heater off. Error: the GPIO driver failed.
    * - ``heater.reached()``
      - ``true`` if the heater is on and at the target. Right after ``set()``,
        it refers to the new target. Error: the heater has a fault, or a fault

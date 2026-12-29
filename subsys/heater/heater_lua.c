@@ -69,9 +69,11 @@ static int l_set(lua_State *L)
 
 static int l_off(lua_State *L)
 {
-	ARG_UNUSED(L);
+	int rc = heater_off();
 
-	heater_off();
+	if (rc != 0) {
+		return luaL_error(L, "heater: cannot switch off (error %d)", rc);
+	}
 
 	return 0;
 }

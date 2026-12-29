@@ -62,12 +62,17 @@ static bool is_reached(const struct heater_state *s)
 }
 
 /* Call with the lock. The GPIO driver must not block, see the binding. */
-static void switch_element(bool on)
+static int switch_element(bool on)
 {
+	int rc;
+
 	power = on;
-	if (gpio_pin_set_dt(&element, on) != 0) {
+	rc = gpio_pin_set_dt(&element, on);
+	if (rc != 0) {
 		LOG_ERR("cannot switch the heating element");
 	}
+
+	return rc;
 }
 
 /* Read the sensor and switch the element. Only the control thread calls this. */
@@ -156,20 +161,24 @@ int heater_set(int32_t target_mc)
 	return rc;
 }
 
-void heater_off(void)
+int heater_off(void)
 {
+	int rc = -ENODEV;
+
 	K_SPINLOCK(&lock) {
 		state.on = false;
 		state.reached = false;
 		state.trip = HEATER_FAULT_NONE;
 		/* Here too: the control thread can hang in the sensor driver. */
 		if (gpio_is_ready_dt(&element)) {
-			switch_element(false);
+			rc = switch_element(false);
 		}
 	}
 
 	k_sem_give(&change);
 	k_sem_give(&command);
+
+	return rc;
 }
 
 void heater_get(struct heater_state *out)
