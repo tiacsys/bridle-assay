@@ -22,6 +22,7 @@ architecture becomes software with :external+zephyr:doc:`Zephyr <index>` and
    tutorials/first-steps
    tutorials/heat-from-the-shell
    tutorials/heat-with-a-script
+   howto/test-a-script-on-the-pc
    howto/build-the-documentation
    reference/application
    reference/heater
