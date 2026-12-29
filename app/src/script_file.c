@@ -95,9 +95,9 @@ NATIVE_TASK(guard, PRE_BOOT_3, 1);
 
 /*
  * With --script, stdout is for the output of the script only. Without this,
- * log messages and printk() go there too, and Bridle's script shell writes
- * with printk() the output of a script that no shell started: each line came
- * twice. The shell still gets all messages.
+ * log messages and printk() go there too. Without a shell, Bridle writes the
+ * output of each script with printk(), and each line would come twice. The
+ * shell still gets all messages.
  */
 static int quiet_stdout(void)
 {
