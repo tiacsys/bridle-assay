@@ -24,6 +24,40 @@ Behavior
 * A separate thread publishes the state on ``heater_chan``. A listener that
   blocks delays the messages, not the heater.
 
+.. _heater-priorities:
+
+Priorities
+**********
+
+A lower number is a higher priority.
+
+.. list-table::
+   :header-rows: 1
+
+   * - Thread
+     - With scripts
+     - Without
+   * - Control thread of the heater
+     - ``-2``
+     - ``-2``
+   * - Shell
+     - ``12``
+     - ``13``
+   * - Publisher of the heater
+     - ``13``
+     - ``14``
+   * - Script engine
+     - ``14``
+     -
+
+Thus a script that calculates without an end does not stop the control loop, the
+messages or the shell.
+
+A listener of ``heater_chan`` that never returns stops the script engine, but not
+the control loop or the shell. Then neither ``script stop`` nor ``script abort``
+ends the script, ``teardown()`` does not run, and the heater stays on until the
+listener returns. ``heater off`` still switches it off.
+
 The limit
 *********
 
@@ -59,6 +93,43 @@ Shell commands
    * - ``heater_plant sensor ok``
      - Emulation only: the sensor works again.
 
+Lua functions
+*************
+
+A script has the table ``heater``. Temperatures are in °C.
+
+.. list-table::
+   :header-rows: 1
+
+   * - Function
+     - Result
+   * - ``heater.set(temperature)``
+     - Sets a target, switches the heater on and returns at once. Error: the
+       target is out of range, or the heater has a fault.
+   * - ``heater.off()``
+     - Switches the heater off.
+   * - ``heater.reached()``
+     - ``true`` if the heater is on and at the target. Right after ``set()``,
+       it refers to the new target. Error: the heater has a fault, or a fault
+       switched it off.
+   * - ``heater.temperature()``
+     - Last measured temperature. Error: the heater has a fault.
+
+A person can change the heater while a script waits:
+
+* ``heater set 30`` while a script waits for 60 °C ends the wait at 30 °C, and
+  the script goes on.
+* ``heater off`` keeps ``reached()`` ``false``.
+
+Thus, give each wait a timeout.
+
+After a short sensor failure, only ``reached()`` raises an error. A wait on
+``temperature()`` goes on while the heater is off, until its timeout.
+
+The heater tells the engine about each change, so ``wait_until`` sees it soon.
+``script stop`` runs the ``teardown()`` of the script, ``script abort`` does
+not. The script binding itself never switches the heater off.
+
 Kconfig options
 ***************
 
@@ -74,6 +145,9 @@ Kconfig options
    * - ``CONFIG_BRIDLE_ASSAY_HEATER_SHELL``
      - ``y`` with the shell
      - The ``heater`` commands.
+   * - ``CONFIG_BRIDLE_ASSAY_HEATER_LUA``
+     - ``y`` with the script engine
+     - The Lua functions.
    * - ``CONFIG_BRIDLE_ASSAY_HEATER_PERIOD_MS``
      - ``100``
      - Time between two measurements.
@@ -84,10 +158,9 @@ Kconfig options
      - ``1024``
      - Stack of the control thread.
    * - ``CONFIG_BRIDLE_ASSAY_HEATER_PUBLISHER_PRIORITY``
-     - ``14``
-     - Priority of the thread that publishes the state. With a shell, the
-       default of ``CONFIG_SHELL_THREAD_PRIORITY`` is ``13``, one level
-       above.
+     - ``14``, with scripts ``13``
+     - Priority of the thread that publishes the state. See
+       :ref:`heater-priorities`.
    * - ``CONFIG_BRIDLE_ASSAY_HEATER_PUBLISHER_STACK_SIZE``
      - ``1024``
      - Stack of this thread. Listeners run on it.

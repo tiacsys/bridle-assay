@@ -49,12 +49,40 @@ means that a person or a program reads its state and follows the changes.
      - :external+zephyr:doc:`Zephyr shell <services/shell/index>`
      - ``subsys/heater/heater_shell.c``
      - ``CONFIG_BRIDLE_ASSAY_HEATER_SHELL``
+   * - Invoke and compose
+     - :external+bridle:doc:`Script engine <index>` of Bridle
+     - ``subsys/heater/heater_lua.c``
+     - ``CONFIG_BRIDLE_ASSAY_HEATER_LUA``
    * - Observe
      - :external+zephyr:doc:`zbus <services/zbus/index>`
-     - None yet. The heater publishes its state on ``heater_chan``.
+     - The script binding listens to ``heater_chan``, so that a waiting script
+       continues.
      -
 
 To remove a modality, switch its binding off. The heater does not change.
+
+One table for each system function
+==================================
+
+The paper shows a binding that registers single functions, one after the other
+(slide 26 of the talk). Here, each system function has one table of functions
+for the script engine:
+
+.. literalinclude:: ../../../subsys/heater/heater_lua.c
+   :language: c
+   :start-at: static const luaL_Reg heater_funcs
+   :end-at: SCRIPT_LUA_LIB_DEFINE
+
+A script then calls ``heater.set()``, and a later pump has its own ``set`` or
+``move`` without a clash. As in the paper, the binding knows the system function
+and the modality, and neither of them calls the binding.
+
+Still, scripts changed the heater itself:
+
+* It keeps why a fault switched it off. A script sees a state only when it looks,
+  and a short fault was lost.
+* Its Kconfig sets the priority of its publisher and of the shell, depending on
+  the script engine.
 
 The emulation
 *************
