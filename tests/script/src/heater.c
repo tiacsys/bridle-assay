@@ -197,6 +197,15 @@ ZTEST(heater_script, test_the_script_of_the_issue)
 	zassert_false(get().on);
 }
 
+ZTEST(heater_script, test_extra_arguments_are_refused)
+{
+	expect_error("heater.set(37, 1)", "bad argument #2 to 'set' (too many arguments)");
+	expect_error("heater.off(1)", "too many arguments");
+	expect_error("heater.reached(true)", "too many arguments");
+	expect_error("heater.temperature(1)", "too many arguments");
+	zassert_false(get().on);
+}
+
 ZTEST(heater_script, test_targets_in_degrees_celsius)
 {
 	start("heater.set(37.5)");
