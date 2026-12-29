@@ -96,6 +96,57 @@ Shell commands
    * - ``signals adc fail``, ``signals adc ok``
      - Emulation only: makes the ADC fail, or repairs it.
 
+Lua functions
+*************
+
+A script has the table ``measure``. Durations are in seconds, values in
+millivolts.
+
+.. list-table::
+   :header-rows: 1
+
+   * - Function
+     - Result
+   * - ``measure.start(seconds)``
+     - Starts a recording and returns at once, from 0.01 to 86400 seconds.
+   * - ``measure.stop()``
+     - Stops the recording, also one of somebody else.
+   * - ``measure.finished()``
+     - ``true`` if the last recording of this script ran to its end, or if this
+       script stopped it. ``false`` while it runs.
+   * - ``measure.missed()``
+     - Number of missing samples in this recording so far.
+   * - ``measure.fluid()``
+     - ``true`` if the detector sees fluid.
+   * - ``measure.value(name)``
+     - Newest value of a channel, for example ``measure.value("fluid")``.
+
+``fluid()`` and ``value()`` need no recording. They raise an error if the ADC
+gives no samples.
+
+``wait_until(measure.fluid)`` and ``wait_until(measure.finished)`` continue soon
+after the change.
+
+``finished()`` and ``missed()`` are about the last recording that this script
+started. They raise an error if:
+
+* the script started no recording. Each script starts without one,
+* somebody else stopped the recording,
+* the ADC gave no samples, so the recording failed,
+* the service forgot the result, after 8 more recordings, before the script
+  asked.
+
+If the script did not ask, the next ``start()`` raises this error, once. After
+``measure.stop()`` of the script itself, ``finished()`` is ``true``.
+
+A recording with missing samples still finishes. If each sample counts, check
+``missed()``. It counts the samples that the service did not take in time, or that
+the ADC did not give. It does not count samples that a slow listener did not get:
+the command ``measure status`` shows them as ``lost``.
+
+If a script does not end as ``done``, the application stops the recording, see
+:ref:`outputs-off`.
+
 Kconfig options
 ***************
 
@@ -111,6 +162,9 @@ Kconfig options
    * - ``CONFIG_BRIDLE_ASSAY_MEASURE_SHELL``
      - ``y`` with the shell
      - The ``measure`` commands.
+   * - ``CONFIG_BRIDLE_ASSAY_MEASURE_LUA``
+     - ``y`` with the script engine
+     - The Lua functions.
    * - ``CONFIG_BRIDLE_ASSAY_MEASURE_PERIOD_MS``
      - ``10``
      - Time between two samples.

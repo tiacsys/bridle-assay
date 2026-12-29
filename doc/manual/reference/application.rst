@@ -6,9 +6,9 @@ The application
 
 The application is in ``app/``. It writes one log line at start, then ``main()`` returns.
 It contains the :doc:`heater <heater>`, the :doc:`syringe pump <pump>` and
-:doc:`measuring <measure>`, with shell commands and emulated hardware. The heater
-and the pump also have Lua functions. The scripts
-``assay``, ``dose``, ``heat`` and ``too_hot`` from ``app/scripts/`` are in the
+:doc:`measuring <measure>`, with their shell commands, their Lua functions and
+emulated hardware. The scripts
+``assay``, ``dose``, ``heat``, ``record`` and ``too_hot`` from ``app/scripts/`` are in the
 firmware. The shell has the prompt ``script repl``, only for development
 (``CONFIG_SCRIPT_REPL``). On ``native_sim`` it also
 :doc:`runs a script from a file <../howto/test-a-script-on-the-pc>`.
@@ -65,7 +65,9 @@ While no script runs, the ``heater`` and ``pump`` commands of the shell work as
 usual. But a script that does not end as ``done``, and each prompt, also switch
 off what such a command started before. The file
 is ``app/src/outputs_off.c``. It uses the report of the script engine, so the
-heater and the pump do not know about scripts. A script that hangs keeps them on
+heater and the pump do not know about scripts. In the same
+cases, the application also stops a recording, so that the next script can start
+one. A script that hangs keeps them on
 until you stop or abort it. The heater still holds its limit, see
 :ref:`heater-limit`.
 
