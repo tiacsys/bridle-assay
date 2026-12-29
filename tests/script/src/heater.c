@@ -17,13 +17,15 @@
 #include <bridle_assay/heater.h>
 #include <bridle_assay/heater_plant.h>
 
+#include "script_test.h"
+
 #define PERIOD CONFIG_BRIDLE_ASSAY_HEATER_PERIOD_MS
 #define ROOM   20000
 
 static K_SEM_DEFINE(ended, 0, 1);
 static enum script_result result;
 static char message[CONFIG_SCRIPT_MESSAGE_SIZE];
-static char output[64];
+char output[64];
 
 static void on_output(const struct script *script, const char *line)
 {
@@ -88,8 +90,11 @@ static int l_unlock(lua_State *L)
 }
 
 static const luaL_Reg test_funcs[] = {
-	{"break_pin", l_break_pin}, {"lock", l_lock}, {"spin", l_spin},
-	{"unlock", l_unlock},       {NULL, NULL},
+	{"break_pin", l_break_pin},
+	{"lock", l_lock},
+	{"spin", l_spin},
+	{"unlock", l_unlock},
+	{NULL, NULL},
 };
 
 SCRIPT_LUA_LIB_DEFINE(test, test_funcs);
@@ -129,7 +134,7 @@ static struct heater_state get(void)
 	return s;
 }
 
-static void start(const char *text)
+void start(const char *text)
 {
 	static struct script script = {.name = "t"};
 
@@ -141,17 +146,24 @@ static void start(const char *text)
 	zassert_ok(script_start(&script));
 }
 
-static void expect_end(enum script_result expected, int32_t timeout_ms)
+void expect_end(enum script_result expected, int32_t timeout_ms)
 {
 	zassert_ok(k_sem_take(&ended, K_MSEC(timeout_ms)), "the script does not end");
 	zassert_equal(result, expected, "%s: %s", script_result_name(result), message);
 }
 
-static void expect_error(const char *text, const char *expected)
+void expect_error(const char *text, const char *expected)
 {
 	start(text);
 	expect_end(SCRIPT_FAILED, 2000);
 	zassert_not_null(strstr(message, expected), "message: %s", message);
+}
+
+void abort_script(void)
+{
+	if (script_abort() == 0) {
+		(void)k_sem_take(&ended, K_SECONDS(2));
+	}
 }
 
 static void before(void *fixture)
@@ -159,12 +171,9 @@ static void before(void *fixture)
 	ARG_UNUSED(fixture);
 
 	pin_broken = false;
-
 	listener_action = LISTEN;
 	k_sem_give(&unblock);
-	if (script_abort() == 0) {
-		(void)k_sem_take(&ended, K_SECONDS(2));
-	}
+	abort_script();
 	heater_off();
 	heater_plant_fail_sensor(false);
 	heater_plant_set_temperature(ROOM);
@@ -185,6 +194,15 @@ ZTEST(heater_script, test_the_script_of_the_issue)
 	float temperature = strtof(output, NULL);
 
 	zassert_true(temperature > 36.4f && temperature < 37.6f, "output: %s", output);
+	zassert_false(get().on);
+}
+
+ZTEST(heater_script, test_extra_arguments_are_refused)
+{
+	expect_error("heater.set(37, 1)", "bad argument #2 to 'set' (too many arguments)");
+	expect_error("heater.off(1)", "too many arguments");
+	expect_error("heater.reached(true)", "too many arguments");
+	expect_error("heater.temperature(1)", "too many arguments");
 	zassert_false(get().on);
 }
 

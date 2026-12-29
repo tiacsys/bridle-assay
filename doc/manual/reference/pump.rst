@@ -82,6 +82,63 @@ Shell commands
    * - ``syringe switches [<empty ul> <full ul>]``
      - Emulation only: moves the end switches. Without values: resets them.
 
+Lua functions
+*************
+
+A script has the table ``pump``. Volumes are in ml, rates in ml per second.
+
+.. list-table::
+   :header-rows: 1
+
+   * - Function
+     - Result
+   * - ``pump.home()``
+     - Starts homing and returns at once.
+   * - ``pump.move(volume [, rate])``
+     - Starts a move and returns at once. A negative volume pushes out. Without
+       a rate: the highest rate.
+   * - ``pump.stop()``
+     - Stops at once, also a command of somebody else. Error: the stepper
+       controller failed.
+   * - ``pump.finished()``
+     - ``true`` if the last command of this script ran to its end, ``false``
+       while it runs.
+   * - ``pump.volume()``
+     - Volume in the syringe. Error: the pump has a fault or is not homed.
+
+A volume is rounded to the nearest µl: ``pump.move(1/3)`` moves 333 µl, three
+times 999 µl. A volume that rounds to 0 µl, for example ``0.0004``, is an
+error. The plunger stands at the nearest motor step, see `Limits`_. A movement below one step (2.5 µl) does not move anything.
+
+The last command of the script
+==============================
+
+``finished()`` is about the last command that this script started, never about a
+command of the shell. It raises an error if:
+
+* the pump has a fault,
+* the script gave no command yet. Each script starts without one,
+* somebody else stopped the movement,
+* the pump forgot the result, after 8 more commands, before the script asked.
+
+After ``pump.stop()`` of the script itself, ``finished()`` is ``true``.
+
+The script cannot miss this error: if it did not ask with ``finished()``, the
+next ``move()`` or ``home()`` raises it, once. While the own command runs,
+``move()`` and ``home()`` raise ``pump: busy``. This also holds for two
+functions in ``parallel()``: wait for ``finished()`` before the next command.
+
+A command of somebody else after the own command ran to its end does not raise
+an error. ``volume()`` shows what the syringe holds.
+
+If ``move()`` or ``home()`` raises an error and the script catches it with
+``pcall()``, ``finished()`` still answers for the command before.
+
+A function with more arguments than listed raises an error.
+
+``script abort`` does not run ``teardown()``. The application then stops the
+pump, see :ref:`outputs-off`.
+
 Kconfig options
 ***************
 
@@ -97,6 +154,9 @@ Kconfig options
    * - ``CONFIG_BRIDLE_ASSAY_PUMP_SHELL``
      - ``y`` with the shell
      - The ``pump`` commands.
+   * - ``CONFIG_BRIDLE_ASSAY_PUMP_LUA``
+     - ``y`` with the script engine
+     - The Lua functions.
    * - ``CONFIG_BRIDLE_ASSAY_PUMP_THREAD_PRIORITY``
      - ``-2``
      - Priority of the control thread.
@@ -157,6 +217,9 @@ On ``mps2/an385``, two things in Zephyr need help:
   runs at 25 MHz. The overlay of the application gives the clock.
 * ``counter_start()`` switches the interrupt of the timer off. The pump sets
   the step interval again after each start.
+
+In QEMU (``mps2/an385``), a busy PC loses step interrupts, and the pump
+reports a motor failure. Test the timing on ``native_sim``.
 
 On all boards, a stop while the interrupt of the step timer is pending makes
 one step that the stepper controller does not count. The pump stops the

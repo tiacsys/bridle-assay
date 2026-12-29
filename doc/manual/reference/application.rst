@@ -6,8 +6,8 @@ The application
 
 The application is in ``app/``. It writes one log line at start, then ``main()`` returns.
 It contains the :doc:`heater <heater>` and the :doc:`syringe pump <pump>`, with
-their shell commands and emulated hardware. The heater also has Lua functions.
-The scripts ``assay``, ``heat`` and ``too_hot`` from ``app/scripts/`` are in the
+their shell commands, their Lua functions and emulated hardware. The scripts
+``assay``, ``dose``, ``heat`` and ``too_hot`` from ``app/scripts/`` are in the
 firmware. The shell has the prompt ``script repl``, only for development
 (``CONFIG_SCRIPT_REPL``). On ``native_sim`` it also
 :doc:`runs a script from a file <../howto/test-a-script-on-the-pc>`.
@@ -38,24 +38,29 @@ commit. Bridle brings Zephyr.
 
 .. _outputs-off:
 
-When the application switches the heater off
-********************************************
+When the application switches outputs off
+*****************************************
 
 .. list-table::
    :header-rows: 1
 
    * - End
-     - Heater
+     - Heater and pump
    * - ``done``
-     - Stays as the script left it.
+     - Stay as the script left them.
    * - ``failed``, ``stopped``, ``aborted``
-     - Off. Also if ``teardown()`` failed or took too long.
+     - Heater off, pump stopped. Also if ``teardown()`` failed or took too long.
    * - A prompt (``script repl``), also if it ended as ``done``
-     - Off.
+     - Heater off, pump stopped.
 
-``heater`` commands of the shell are not touched when no script runs. The file
+An error ends ``teardown()`` too: if ``pump.stop()`` or ``heater.off()`` fails
+there, the lines after it do not run. The application then switches off each
+output on its own.
+
+``heater`` and ``pump`` commands of the shell are not touched when no script
+runs. The file
 is ``app/src/outputs_off.c``. It uses the report of the script engine, so the
-heater does not know about scripts. A script that hangs keeps the heater on
+heater and the pump do not know about scripts. A script that hangs keeps them on
 until you stop or abort it. The heater still holds its limit, see
 :ref:`heater-limit`.
 

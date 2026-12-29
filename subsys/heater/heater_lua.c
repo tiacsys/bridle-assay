@@ -37,6 +37,12 @@ static lua_Number celsius(int32_t mc)
 	return (lua_Number)mc / 1000;
 }
 
+/* Lua ignores arguments that a function does not read. Thus reject them here. */
+static void check_end(lua_State *L, int last)
+{
+	luaL_argcheck(L, lua_gettop(L) <= last, last + 1, "too many arguments");
+}
+
 static int range_error(lua_State *L)
 {
 	return luaL_error(L, "the target must be from %f to %f C",
@@ -50,6 +56,7 @@ static int l_set(lua_State *L)
 	struct heater_state state;
 	int rc;
 
+	check_end(L, 1);
 	/* Also false for a value that is not a number. */
 	if (!(target > -CELSIUS_LIMIT && target < CELSIUS_LIMIT)) {
 		return range_error(L);
@@ -69,8 +76,10 @@ static int l_set(lua_State *L)
 
 static int l_off(lua_State *L)
 {
-	int rc = heater_off();
+	int rc;
 
+	check_end(L, 0);
+	rc = heater_off();
 	if (rc != 0) {
 		return luaL_error(L, "heater: cannot switch off (error %d)", rc);
 	}
@@ -91,6 +100,7 @@ static int l_temperature(lua_State *L)
 {
 	struct heater_state state;
 
+	check_end(L, 0);
 	get_healthy(L, &state);
 	lua_pushnumber(L, celsius(state.temperature_mc));
 
@@ -101,6 +111,7 @@ static int l_reached(lua_State *L)
 {
 	struct heater_state state;
 
+	check_end(L, 0);
 	get_healthy(L, &state);
 	/* The fault is gone, but it switched the heater off. */
 	if (state.trip != HEATER_FAULT_NONE) {

@@ -52,6 +52,14 @@ config BRIDLE_ASSAY_PUMP_SHELL
 	  The shell binding of the pump: the commands "pump home", "pump move",
 	  "pump stop" and "pump status".
 
+config BRIDLE_ASSAY_PUMP_LUA
+	bool "Pump functions for Lua scripts"
+	default y
+	depends on SCRIPT_BACKEND_LUA
+	help
+	  The script binding of the pump: the table "pump" with the functions
+	  "home", "move", "stop", "finished" and "volume", in millilitres.
+
 module = BRIDLE_ASSAY_PUMP
 module-str = pump
 source "subsys/logging/Kconfig.template.log_config"
