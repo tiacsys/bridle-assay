@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: 2026 TiaC Systems
 # SPDX-License-Identifier: Apache-2.0
 
+# The scripts of the application, and what the application does after a script.
 # A build of its own: the tests in tests/script look at the bindings without the
 # application, and there "abort" leaves the heater on.
 common:
@@ -18,4 +19,4 @@ tests:
   bridle_assay.outputs_off:
     # The CPU of a CI runner can be five times slower than a PC. In QEMU, the
     # steps of the pump then need more than the 60 s that twister gives.
-    timeout: 180
+    timeout: 360

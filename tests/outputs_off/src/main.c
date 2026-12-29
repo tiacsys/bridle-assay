@@ -23,6 +23,7 @@
 #include <bridle_assay/heater_plant.h>
 #include <bridle_assay/pump.h>
 #include <bridle_assay/syringe.h>
+#include <bridle_assay/tube.h>
 
 #include "app_test.h"
 
@@ -48,6 +49,7 @@ static K_SEM_DEFINE(ready, 0, 1);
 /* What the emulated syringe held when the assay said so. */
 static int32_t filled_ul;
 static int32_t added_ul;
+uint32_t content_at_detection;
 /* Somebody else moves this volume when the assay prints a line with this start. */
 static const char *foreign_at;
 static int32_t foreign_ul;
@@ -65,6 +67,8 @@ static void on_output(const struct script *script, const char *line)
 		filled_ul = syringe_get_volume();
 	} else if (strncmp(line, "added:", 6) == 0) {
 		added_ul = syringe_get_volume();
+	} else if (strcmp(line, "fluid detected") == 0) {
+		content_at_detection = tube_content();
 	}
 }
 
@@ -85,6 +89,18 @@ static void expect_end(enum script_result expected)
 {
 	zassert_ok(k_sem_take(&ended, K_SECONDS(10)), "the script does not end");
 	zassert_equal(result, expected, "%s", script_result_name(result));
+}
+
+void run_script(const char *text, enum script_result expected)
+{
+	start(text);
+	zassert_ok(k_sem_take(&ended, K_SECONDS(120)), "the script does not end");
+	zassert_equal(result, expected, "%s: %s", script_result_name(result), message);
+}
+
+void expect_message(const char *expected)
+{
+	zassert_not_null(strstr(message, expected), "message: %s", message);
 }
 
 static void assert_no_power(void)
