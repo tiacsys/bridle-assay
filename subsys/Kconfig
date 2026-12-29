@@ -2,4 +2,5 @@
 # SPDX-License-Identifier: Apache-2.0
 
 rsource "heater/Kconfig"
+rsource "measure/Kconfig"
 rsource "pump/Kconfig"

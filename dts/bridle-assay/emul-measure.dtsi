@@ -1,0 +1,66 @@
+/*
+ * SPDX-FileCopyrightText: 2026 TiaC Systems
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/* Emulated analog signals. A board without real hardware includes this file. */
+
+#include <zephyr/dt-bindings/adc/adc.h>
+
+/ {
+	measure_adc: measure-adc {
+		compatible = "zephyr,adc-emul";
+		nchannels = <4>;
+		ref-internal-mv = <3300>;
+		#io-channel-cells = <1>;
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		channel@0 {
+			reg = <0>;
+			zephyr,gain = "ADC_GAIN_1";
+			zephyr,reference = "ADC_REF_INTERNAL";
+			zephyr,acquisition-time = <ADC_ACQ_TIME_DEFAULT>;
+			zephyr,resolution = <12>;
+		};
+
+		channel@1 {
+			reg = <1>;
+			zephyr,gain = "ADC_GAIN_1";
+			zephyr,reference = "ADC_REF_INTERNAL";
+			zephyr,acquisition-time = <ADC_ACQ_TIME_DEFAULT>;
+			zephyr,resolution = <12>;
+		};
+
+		channel@2 {
+			reg = <2>;
+			zephyr,gain = "ADC_GAIN_1";
+			zephyr,reference = "ADC_REF_INTERNAL";
+			zephyr,acquisition-time = <ADC_ACQ_TIME_DEFAULT>;
+			zephyr,resolution = <12>;
+		};
+
+		channel@3 {
+			reg = <3>;
+			zephyr,gain = "ADC_GAIN_1";
+			zephyr,reference = "ADC_REF_INTERNAL";
+			zephyr,acquisition-time = <ADC_ACQ_TIME_DEFAULT>;
+			zephyr,resolution = <12>;
+		};
+	};
+
+	measure: measure {
+		compatible = "tiac,assay-measure";
+		io-channels = <&measure_adc 0>, <&measure_adc 1>, <&measure_adc 2>,
+			      <&measure_adc 3>;
+		io-channel-names = "fluid", "signal-a", "signal-b", "signal-c";
+		fluid-channel = <0>;
+		fluid-on-millivolt = <1600>;
+		fluid-off-millivolt = <1200>;
+	};
+
+	measure-signals {
+		compatible = "tiac,assay-signals";
+		measure = <&measure>;
+	};
+};

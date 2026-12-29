@@ -1,0 +1,44 @@
+# SPDX-FileCopyrightText: 2026 TiaC Systems
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  Measuring: up to four channels of one ADC, sampled together. One of them is the
+  fluid detector.
+
+compatible: "tiac,assay-measure"
+
+include: base.yaml
+
+properties:
+  io-channels:
+    required: true
+    description: |
+      One to four different channels of the same ADC. The ADC node has a child
+      node with the settings of each channel. All have the same resolution.
+
+  io-channel-names:
+    required: true
+    description: Name of each channel, for people and for scripts.
+
+  fluid-channel:
+    type: int
+    required: true
+    description: |
+      Place of the fluid detector in io-channels, from 0. Its voltage is higher
+      with fluid.
+
+  fluid-on-millivolt:
+    type: int
+    required: true
+    description: At this voltage and above, the detector changes to "fluid".
+
+  fluid-off-millivolt:
+    type: int
+    required: true
+    description: |
+      At this voltage and below, the detector changes to "no fluid". It is lower
+      than fluid-on-millivolt.
+
+      Warning: if the distance of the two thresholds is smaller than the noise
+      from peak to peak, the detector can change several times while the fluid
+      comes.

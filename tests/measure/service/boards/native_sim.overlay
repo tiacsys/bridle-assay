@@ -1,0 +1,12 @@
+/*
+ * SPDX-FileCopyrightText: 2026 TiaC Systems
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/* This board has no analog signals: emulate them. */
+#include <bridle-assay/emul-measure.dtsi>
+
+/* Not in the order of the ADC, so that a mix-up of the channels shows. */
+&measure {
+	io-channels = <&measure_adc 2>, <&measure_adc 0>, <&measure_adc 3>, <&measure_adc 1>;
+};

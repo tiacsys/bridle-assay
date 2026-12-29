@@ -17,6 +17,15 @@ config BRIDLE_ASSAY_HEATER_PLANT_SHELL
 	help
 	  The command "heater_plant" to make the emulated sensor fail.
 
+config BRIDLE_ASSAY_SIGNALS
+	bool "Emulated analog signals"
+	default y
+	depends on DT_HAS_TIAC_ASSAY_SIGNALS_ENABLED
+	depends on ADC_EMUL
+	help
+	  They give the emulated ADC of the measuring service its voltages: the
+	  fluid detector, slow waves on the other channels, and noise.
+
 config BRIDLE_ASSAY_SYRINGE
 	bool "Emulated syringe"
 	default y
@@ -33,6 +42,14 @@ config BRIDLE_ASSAY_SYRINGE_SHELL
 	help
 	  The command "syringe" to read the emulated syringe and to move its end
 	  switches.
+
+# The conversion must not wait for normal threads. A real ADC does not either.
+if BRIDLE_ASSAY_SIGNALS
+
+configdefault ADC_EMUL_ACQUISITION_THREAD_PRIO
+	default -3
+
+endif # BRIDLE_ASSAY_SIGNALS
 
 # The default of 1 kHz cannot time the steps of the pump.
 if BRIDLE_ASSAY_SYRINGE
