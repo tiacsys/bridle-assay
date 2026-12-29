@@ -96,6 +96,9 @@ static void control_step(void)
 		previous = state.fault;
 		state.fault = fault;
 		if (fault != HEATER_FAULT_NONE) {
+			if (state.on) {
+				state.trip = fault;
+			}
 			state.on = false;
 		}
 
@@ -138,6 +141,7 @@ int heater_set(int32_t target_mc)
 		if (state.fault != HEATER_FAULT_NONE) {
 			rc = -EIO;
 		} else {
+			state.trip = HEATER_FAULT_NONE;
 			state.target_mc = target_mc;
 			state.on = true;
 			state.reached = is_reached(&state);
@@ -157,6 +161,7 @@ void heater_off(void)
 	K_SPINLOCK(&lock) {
 		state.on = false;
 		state.reached = false;
+		state.trip = HEATER_FAULT_NONE;
 		/* Here too: the control thread can hang in the sensor driver. */
 		if (gpio_is_ready_dt(&element)) {
 			switch_element(false);
@@ -190,7 +195,7 @@ static void control(void *p1, void *p2, void *p3)
 static bool same_state(const struct heater_state *a, const struct heater_state *b)
 {
 	return a->temperature_mc == b->temperature_mc && a->target_mc == b->target_mc &&
-	       a->on == b->on && a->reached == b->reached && a->fault == b->fault;
+	       a->on == b->on && a->reached == b->reached && a->fault == b->fault && a->trip == b->trip;
 }
 
 /*

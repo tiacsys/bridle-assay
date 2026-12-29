@@ -16,7 +16,8 @@ Behavior
   hard limit (95 °C) minus the largest rise between two measurements.
 * If the sensor fails, or the temperature is above the hard limit, the heater
   switches off. It refuses a new target until the fault is gone. It does not
-  start again on its own.
+  start again on its own. ``trip`` in the state keeps the fault that switched
+  the heater off, until the next command.
 * ``heater_off()`` switches the element off itself, also if the sensor hangs.
   Only the control thread switches it on.
 * If a device is not ready at start, the element stays off and the fault stays.

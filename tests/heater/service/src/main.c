@@ -262,6 +262,31 @@ ZTEST(heater, test_sensor_failure)
 	zassert_ok(heater_set(37000));
 }
 
+ZTEST(heater, test_trip_stays_until_the_next_command)
+{
+	if (!has_sensor()) {
+		ztest_test_skip();
+	}
+
+	zassert_ok(heater_set(37000));
+	heater_plant_fail_sensor(true);
+	wait_periods(1);
+	heater_plant_fail_sensor(false);
+	wait_periods(1);
+	zassert_equal(get().fault, HEATER_FAULT_NONE);
+	zassert_equal(get().trip, HEATER_FAULT_SENSOR);
+	zassert_ok(heater_set(37000));
+	zassert_equal(get().trip, HEATER_FAULT_NONE);
+
+	/* A heater that is off has nothing to trip. */
+	heater_off();
+	heater_plant_fail_sensor(true);
+	wait_periods(1);
+	zassert_equal(get().trip, HEATER_FAULT_NONE);
+	heater_plant_fail_sensor(false);
+	wait_periods(1);
+}
+
 ZTEST(heater, test_overtemperature)
 {
 	if (!has_sensor()) {
