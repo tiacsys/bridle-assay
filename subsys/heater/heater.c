@@ -16,6 +16,8 @@
 
 #include <bridle_assay/heater.h>
 
+#include "heater_observer.h"
+
 LOG_MODULE_REGISTER(heater, CONFIG_BRIDLE_ASSAY_HEATER_LOG_LEVEL);
 
 BUILD_ASSERT(DT_NUM_INST_STATUS_OKAY(DT_DRV_COMPAT) == 1, "one heater is possible");
@@ -115,6 +117,7 @@ static void control_step(void)
 			switch_element(power);
 		}
 		state.reached = is_reached(&state);
+		heater_observe(&state, power, rc == 0);
 	}
 
 	if (fault != HEATER_FAULT_NONE && fault != previous) {
@@ -150,6 +153,7 @@ int heater_set(int32_t target_mc)
 			state.target_mc = target_mc;
 			state.on = true;
 			state.reached = is_reached(&state);
+			heater_observe(&state, power, false);
 		}
 	}
 
@@ -173,6 +177,7 @@ int heater_off(void)
 		if (gpio_is_ready_dt(&element)) {
 			rc = switch_element(false);
 		}
+		heater_observe(&state, power, false);
 	}
 
 	k_sem_give(&change);
@@ -253,6 +258,7 @@ static int heater_init(void)
 	if (!ready) {
 		LOG_ERR("a device is not ready, heater off");
 		state.fault = HEATER_FAULT_DEVICE;
+		heater_observe(&state, power, false);
 		k_sem_give(&change);
 		return -ENODEV;
 	}

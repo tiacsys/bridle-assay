@@ -60,6 +60,28 @@ config BRIDLE_ASSAY_PUMP_LUA
 	  The script binding of the pump: the table "pump" with the functions
 	  "home", "move", "stop", "finished" and "volume", in millilitres.
 
+config BRIDLE_ASSAY_PUMP_TELEMETRY
+	bool "Pump in the telemetry"
+	default y
+	depends on TELEMETRY
+	select BRIDLE_ASSAY_PUMP_OBSERVER
+	help
+	  Publish the volume while the pump moves, and the state and the fault.
+
+config BRIDLE_ASSAY_PUMP_TELEMETRY_PERIOD_MS
+	int "Time between two samples of the volume"
+	range 1 1000
+	default 20
+	depends on BRIDLE_ASSAY_PUMP_TELEMETRY
+	help
+	  In milliseconds. The telemetry gets samples only while the pump moves
+	  a volume.
+
+config BRIDLE_ASSAY_PUMP_OBSERVER
+	bool
+	help
+	  The pump calls pump_observe() at each change.
+
 module = BRIDLE_ASSAY_PUMP
 module-str = pump
 source "subsys/logging/Kconfig.template.log_config"

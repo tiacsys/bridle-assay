@@ -70,6 +70,20 @@ config BRIDLE_ASSAY_HEATER_LUA
 	  The script binding of the heater: the table "heater" with the
 	  functions "set", "off", "temperature" and "reached".
 
+config BRIDLE_ASSAY_HEATER_TELEMETRY
+	bool "Heater in the telemetry"
+	default y
+	depends on TELEMETRY
+	select BRIDLE_ASSAY_HEATER_OBSERVER
+	help
+	  Publish the temperature after each measurement, and the target, the element,
+	  the state and the fault.
+
+config BRIDLE_ASSAY_HEATER_OBSERVER
+	bool
+	help
+	  The heater calls heater_observe() at each change.
+
 module = BRIDLE_ASSAY_HEATER
 module-str = heater
 source "subsys/logging/Kconfig.template.log_config"
