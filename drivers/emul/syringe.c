@@ -33,6 +33,7 @@ static int32_t empty_at;
 static int32_t full_at;
 static bool overrun;
 static bool step_level;
+static void (*push_callback)(void);
 
 static int32_t to_steps(int32_t volume_ul)
 {
@@ -62,12 +63,17 @@ static void on_step_pin(const struct device *port, struct gpio_callback *callbac
 	if (rising) {
 		bool positive = (gpio_emul_output_get(dir_pin.port, dir_pin.pin) > 0) != INVERTED;
 
+		bool pushes = !positive && position > 0;
+
 		position += positive ? 1 : -1;
 		if (position < to_steps(-2 * DISTANCE) ||
 		    position > to_steps(CAPACITY + 2 * DISTANCE)) {
 			overrun = true;
 		}
 		update_switches();
+		if (pushes && push_callback != NULL) {
+			push_callback();
+		}
 	}
 }
 
@@ -103,6 +109,11 @@ void syringe_reset_switches(void)
 bool syringe_overrun(void)
 {
 	return overrun;
+}
+
+void syringe_on_push(void (*pushed)(void))
+{
+	push_callback = pushed;
 }
 
 static int syringe_init(void)
