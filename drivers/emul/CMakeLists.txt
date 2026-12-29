@@ -10,6 +10,7 @@ endif()
 if(CONFIG_BRIDLE_ASSAY_SIGNALS)
   zephyr_library_named(bridle_assay_signals)
   zephyr_library_sources(signals.c)
+  zephyr_library_sources_ifdef(CONFIG_BRIDLE_ASSAY_SIGNALS_SHELL signals_shell.c)
 endif()
 
 if(CONFIG_BRIDLE_ASSAY_SYRINGE)

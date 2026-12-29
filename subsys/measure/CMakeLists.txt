@@ -3,3 +3,4 @@
 
 zephyr_library()
 zephyr_library_sources(measure.c)
+zephyr_library_sources_ifdef(CONFIG_BRIDLE_ASSAY_MEASURE_SHELL measure_shell.c)

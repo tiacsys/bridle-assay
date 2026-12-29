@@ -26,6 +26,14 @@ config BRIDLE_ASSAY_SIGNALS
 	  They give the emulated ADC of the measuring service its voltages: the
 	  fluid detector, slow waves on the other channels, and noise.
 
+config BRIDLE_ASSAY_SIGNALS_SHELL
+	bool "Shell commands of the emulated signals"
+	default y
+	depends on BRIDLE_ASSAY_SIGNALS && SHELL
+	help
+	  The command "signals" to set how much fluid is at the detector, and to
+	  make the emulated ADC fail.
+
 config BRIDLE_ASSAY_SYRINGE
 	bool "Emulated syringe"
 	default y

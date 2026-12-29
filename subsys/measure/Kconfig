@@ -68,6 +68,14 @@ config BRIDLE_ASSAY_MEASURE_PUBLISHER_STACK_SIZE
 	help
 	  Listeners of the channels run on this stack.
 
+config BRIDLE_ASSAY_MEASURE_SHELL
+	bool "Measuring shell commands"
+	default y
+	depends on SHELL
+	help
+	  The shell binding of the measuring service: the commands
+	  "measure start", "measure stop" and "measure status".
+
 module = BRIDLE_ASSAY_MEASURE
 module-str = measure
 source "subsys/logging/Kconfig.template.log_config"
