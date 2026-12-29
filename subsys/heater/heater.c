@@ -195,7 +195,8 @@ static void control(void *p1, void *p2, void *p3)
 static bool same_state(const struct heater_state *a, const struct heater_state *b)
 {
 	return a->temperature_mc == b->temperature_mc && a->target_mc == b->target_mc &&
-	       a->on == b->on && a->reached == b->reached && a->fault == b->fault && a->trip == b->trip;
+	       a->on == b->on && a->reached == b->reached && a->fault == b->fault &&
+	       a->trip == b->trip;
 }
 
 /*

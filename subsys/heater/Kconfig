@@ -39,12 +39,14 @@ config BRIDLE_ASSAY_HEATER_THREAD_STACK_SIZE
 config BRIDLE_ASSAY_HEATER_PUBLISHER_PRIORITY
 	int "Priority of the publisher thread"
 	range 0 14
+	default 13 if SCRIPT
 	default 14
 	help
 	  A preemptible priority for the thread that publishes the state on the
-	  zbus channel. The default is the lowest one. With a shell, the shell
-	  is one level above it. Thus, a listener that spins cannot stop the
-	  shell.
+	  zbus channel. The default is the lowest one, or one level above the
+	  script engine, so that a busy script does not stop the messages. With
+	  a shell, the shell is above this thread. Thus, a listener that spins
+	  cannot stop the shell.
 
 config BRIDLE_ASSAY_HEATER_PUBLISHER_STACK_SIZE
 	int "Stack size of the publisher thread"
@@ -60,6 +62,14 @@ config BRIDLE_ASSAY_HEATER_SHELL
 	  The shell binding of the heater: the commands "heater set",
 	  "heater off" and "heater status".
 
+config BRIDLE_ASSAY_HEATER_LUA
+	bool "Heater functions for Lua scripts"
+	default y
+	depends on SCRIPT_BACKEND_LUA
+	help
+	  The script binding of the heater: the table "heater" with the
+	  functions "set", "off", "temperature" and "reached".
+
 module = BRIDLE_ASSAY_HEATER
 module-str = heater
 source "subsys/logging/Kconfig.template.log_config"
@@ -71,6 +81,7 @@ configdefault SHELL_THREAD_PRIORITY_OVERRIDE
 	default y
 
 configdefault SHELL_THREAD_PRIORITY
+	default 12 if SCRIPT
 	default 13
 
 endif # SHELL
