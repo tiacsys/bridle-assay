@@ -48,9 +48,10 @@ tests:
     extra_configs:
       - CONFIG_SHELL=n
       - CONFIG_SCRIPT=n
-  sample.bridle_assay.no_heater_script:
+  sample.bridle_assay.no_script_bindings:
     extra_configs:
       - CONFIG_BRIDLE_ASSAY_HEATER_LUA=n
+      - CONFIG_BRIDLE_ASSAY_PUMP_LUA=n
   sample.bridle_assay.no_heater_shell:
     # The shell is on a pseudoterminal: stdout has the output of --script only.
     harness: pytest

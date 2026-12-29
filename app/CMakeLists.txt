@@ -21,6 +21,7 @@ endif()
 # Put the scripts into the firmware. Without CONFIG_SCRIPT, this does nothing.
 bridle_script(
   scripts/assay.lua
+  scripts/dose.lua
   scripts/heat.lua
   scripts/too_hot.lua
 )

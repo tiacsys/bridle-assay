@@ -30,3 +30,11 @@ def test_sensor_failure(dut: DeviceAdapter, shell: Shell):
     text = '\n'.join(start(dut, 'heat'))
     assert 'heater: sensor failure' in text
     shell.exec_command('heater_plant sensor ok')
+
+
+def test_heat_and_dose(dut: DeviceAdapter, shell: Shell):
+    text = '\n'.join(start(dut, 'dose'))
+    assert 'script dose: done' in text
+    # The emulated syringe tells what the motor really did.
+    syringe = '\n'.join(shell.exec_command('syringe status'))
+    assert re.search(r'volume: 5000 ul', syringe), syringe
