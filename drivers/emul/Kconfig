@@ -26,6 +26,14 @@ config BRIDLE_ASSAY_SYRINGE
 	  It counts the step pulses on the emulated GPIOs and switches the end
 	  switches of the pump.
 
+config BRIDLE_ASSAY_SYRINGE_SHELL
+	bool "Shell commands of the emulated syringe"
+	default y
+	depends on BRIDLE_ASSAY_SYRINGE && SHELL
+	help
+	  The command "syringe" to read the emulated syringe and to move its end
+	  switches.
+
 # The default of 1 kHz cannot time the steps of the pump.
 if BRIDLE_ASSAY_SYRINGE
 

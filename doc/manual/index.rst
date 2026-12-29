@@ -23,9 +23,11 @@ architecture becomes software with :external+zephyr:doc:`Zephyr <index>` and
    tutorials/warm-up-and-cool-down
    tutorials/heat-from-the-shell
    tutorials/heat-with-a-script
+   tutorials/pump-from-the-shell
    howto/test-a-script-on-the-pc
    howto/build-the-documentation
    reference/application
    reference/heater
+   reference/pump
    explanation/functional-architecture
    explanation/from-the-paper-to-the-code

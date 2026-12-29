@@ -59,3 +59,14 @@ tests:
         - pytest/test_script_file.py
     extra_configs:
       - CONFIG_BRIDLE_ASSAY_HEATER_SHELL=n
+  sample.bridle_assay.pump_shell:
+    harness: pytest
+    harness_config:
+      pytest_root:
+        - pytest/test_pump_shell.py
+    extra_configs:
+      - platform:native_sim/native:CONFIG_UART_NATIVE_PTY_0_ON_STDINOUT=y
+      - platform:native_sim/native/64:CONFIG_UART_NATIVE_PTY_0_ON_STDINOUT=y
+  sample.bridle_assay.no_pump_shell:
+    extra_configs:
+      - CONFIG_BRIDLE_ASSAY_PUMP_SHELL=n

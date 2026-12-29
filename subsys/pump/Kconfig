@@ -44,6 +44,14 @@ config BRIDLE_ASSAY_PUMP_PUBLISHER_STACK_SIZE
 	help
 	  Listeners of the pump channel run on this stack.
 
+config BRIDLE_ASSAY_PUMP_SHELL
+	bool "Pump shell commands"
+	default y
+	depends on SHELL
+	help
+	  The shell binding of the pump: the commands "pump home", "pump move",
+	  "pump stop" and "pump status".
+
 module = BRIDLE_ASSAY_PUMP
 module-str = pump
 source "subsys/logging/Kconfig.template.log_config"
