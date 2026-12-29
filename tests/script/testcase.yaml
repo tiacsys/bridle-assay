@@ -5,6 +5,7 @@ common:
   tags:
     - bridle-assay
     - heater
+    - pump
     - script
   platform_allow:
     - native_sim
@@ -14,4 +15,4 @@ common:
     - native_sim
     - mps2/an385
 tests:
-  bridle_assay.heater.script: {}
+  bridle_assay.script: {}
