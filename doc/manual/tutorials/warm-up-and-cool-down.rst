@@ -5,8 +5,8 @@ Warm up and cool down
 #####################
 
 In this tutorial, you run your first assay: an emulated heater warms to 37 °C,
-stays there for 10 s, and cools down again. It runs on your PC, without
-hardware, and takes about 15 minutes.
+an emulated syringe pump adds 5 ml of liquid, and after 10 s the heater cools
+down again. It runs on your PC, without hardware, and takes about 15 minutes.
 
 You know Zephyr, and its host tools are installed, as the
 :external+zephyr:ref:`Getting Started Guide <getting_started>` says.
@@ -54,9 +54,20 @@ Run the assay
 
       uart:~$ script start assay
       uart:~$ [assay] start at 20.0 C
+      [assay] filled: 5.0 ml
       [assay] warm: 36.712 C
-      [assay] cold: 29.974 C
-      script assay: done after 30140 ms, highest memory use 16656 bytes
+      [assay] added: 5 ml
+      [assay] cold: 29.97 C
+      script assay: done after 33200 ms, highest memory use 21596 bytes
+
+#. Ask the emulated syringe what it holds:
+
+   .. code-block:: console
+
+      uart:~$ syringe status
+      volume: 0 ul, overrun: no
+
+   The 5 ml left the syringe.
 
 Read the script
 ***************
@@ -68,28 +79,37 @@ The script is ``bridle-assay/app/scripts/assay.lua``. The engine calls
    :language: lua
    :start-at: local WARM
 
+Each step is a function, and ``main()`` calls them in order. ``heat()`` does not
+wait, so the syringe fills while the heater warms up.
+
 ``wait_until`` waits for a condition. Give each wait a time limit: it ends the
 script with an error if the condition does not come.
+
+``expect_volume()`` ends the script with an error if the syringe does not hold
+the right volume, for example after a ``pump move`` of yours. The pump has no
+sensor for the liquid: it does not see a blocked motor.
 
 Stop it
 *******
 
-#. Start the script again, and end it while it heats:
+#. Start the script again, and end it while the syringe fills:
 
    .. code-block:: console
 
       uart:~$ script start assay
       uart:~$ script abort
       <wrn> bridle_assay: heater switched off after the script of assay (aborted)
-      script assay: aborted after 2000 ms, highest memory use 16416 bytes
+      script assay: aborted after 2010 ms, highest memory use 21012 bytes
       uart:~$ heater_plant status
-      element: off, temperature: 32800 millicelsius
+      element: off, temperature: 34218 millicelsius
+      uart:~$ syringe status
+      volume: 3818 ul, overrun: no
 
-   ``heater_plant status`` shows what the emulated hardware does: the heating
-   element has no power.
+   The emulated hardware shows: the heating element has no power, and the pump
+   stopped before the syringe was full.
 
 ``script stop`` runs ``teardown()``, ``script abort`` does not. The application
-switches the heater off after both, and after an error. See
+switches the heater off and stops the pump after both, and after an error. See
 :ref:`outputs-off`.
 
 Try the functions one at a time
@@ -102,16 +122,20 @@ not run them:
 
    uart:~$ script repl assay
    lua> setup()
-   start at 31.99 C
-   lua> heater.set(37)
-   lua> heater.reached()
-   true
-   lua> heater.temperature()
-   37.005
+   start at 34.01 C
+   lua> heat()
+   lua> fill()
+   filled: 5.0 ml
+   lua> warm_up()
+   warm: 36.841 C
+   lua> add_liquid()
+   added: 5 ml
+   lua> pump.volume()
+   0.0
 
 Leave the prompt with :kbd:`Ctrl+D`. Bridle keeps outputs on after
-:kbd:`Ctrl+D`, but this application switches the heater off, also if it was on
-before the prompt.
+:kbd:`Ctrl+D`, but this application switches the heater off and stops the pump,
+also if a command started them before the prompt.
 
 To stop the application, press :kbd:`Ctrl+C` in the first terminal.
 
@@ -119,5 +143,6 @@ What next
 *********
 
 * :doc:`Heat with a script <heat-with-a-script>`
+* :doc:`Pump with a script <pump-with-a-script>`
 * :doc:`Test your own script on the PC <../howto/test-a-script-on-the-pc>`
 * :doc:`The reference of the heater <../reference/heater>`
