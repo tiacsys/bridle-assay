@@ -19,6 +19,8 @@ Behavior
   start again on its own. ``trip`` in the state keeps the fault that switched
   the heater off, until the next command.
 * ``heater_off()`` switches the element off itself, also if the sensor hangs.
+  If the GPIO driver fails, the element can keep its power. Then
+  ``heater_off()``, ``heater.off()`` and ``heater off`` report an error.
   Only the control thread switches it on.
 * If a device is not ready at start, the element stays off and the fault stays.
 * A separate thread publishes the state on ``heater_chan``. A listener that
@@ -58,6 +60,8 @@ the control loop or the shell. Then neither ``script stop`` nor ``script abort``
 ends the script, ``teardown()`` does not run, and the heater stays on until the
 listener returns. ``heater off`` still switches it off.
 
+.. _heater-limit:
+
 The limit
 *********
 
@@ -92,6 +96,8 @@ Shell commands
      - Emulation only: each measurement fails.
    * - ``heater_plant sensor ok``
      - Emulation only: the sensor works again.
+   * - ``heater_plant status``
+     - Emulation only: whether the element has power, and the temperature.
 
 Lua functions
 *************
@@ -107,7 +113,7 @@ A script has the table ``heater``. Temperatures are in °C.
      - Sets a target, switches the heater on and returns at once. Error: the
        target is out of range, or the heater has a fault.
    * - ``heater.off()``
-     - Switches the heater off.
+     - Switches the heater off. Error: the GPIO driver failed.
    * - ``heater.reached()``
      - ``true`` if the heater is on and at the target. Right after ``set()``,
        it refers to the new target. Error: the heater has a fault, or a fault
@@ -128,7 +134,8 @@ After a short sensor failure, only ``reached()`` raises an error. A wait on
 
 The heater tells the engine about each change, so ``wait_until`` sees it soon.
 ``script stop`` runs the ``teardown()`` of the script, ``script abort`` does
-not. The script binding itself never switches the heater off.
+not. The script binding itself never switches the heater off. The application
+does, see :ref:`outputs-off`.
 
 Kconfig options
 ***************

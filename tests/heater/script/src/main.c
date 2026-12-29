@@ -6,7 +6,9 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include <zephyr/drivers/gpio.h>
 #include <zephyr/kernel.h>
+#include <zephyr/shell/shell_dummy.h>
 #include <zephyr/ztest.h>
 
 #include <bridle/script/lua.h>
@@ -49,6 +51,23 @@ static int l_spin(lua_State *L)
 	return 0;
 }
 
+static bool pin_broken;
+
+/* Takes the place of gpio_pin_set_dt() in the heater. */
+int test_pin_set_dt(const struct gpio_dt_spec *spec, int value)
+{
+	return pin_broken ? -EIO : gpio_pin_set_dt(spec, value);
+}
+
+static int l_break_pin(lua_State *L)
+{
+	ARG_UNUSED(L);
+
+	pin_broken = true;
+
+	return 0;
+}
+
 /* While the scheduler is locked, the control thread cannot run. */
 static int l_lock(lua_State *L)
 {
@@ -69,10 +88,8 @@ static int l_unlock(lua_State *L)
 }
 
 static const luaL_Reg test_funcs[] = {
-	{"lock", l_lock},
-	{"spin", l_spin},
-	{"unlock", l_unlock},
-	{NULL, NULL},
+	{"break_pin", l_break_pin}, {"lock", l_lock}, {"spin", l_spin},
+	{"unlock", l_unlock},       {NULL, NULL},
 };
 
 SCRIPT_LUA_LIB_DEFINE(test, test_funcs);
@@ -141,6 +158,8 @@ static void before(void *fixture)
 {
 	ARG_UNUSED(fixture);
 
+	pin_broken = false;
+
 	listener_action = LISTEN;
 	k_sem_give(&unblock);
 	if (script_abort() == 0) {
@@ -187,6 +206,22 @@ ZTEST(heater_script, test_refused_targets_give_the_line)
 	expect_error("heater.set(-1e30)", "t:1: the target must be from");
 	expect_error("heater.set(0/0)", "t:1: the target must be from");
 	expect_error("heater.set('warm')", "t:1: bad argument #1");
+}
+
+ZTEST(heater_script, test_off_reports_a_failed_gpio)
+{
+	expect_error("heater.set(37)\ntest.break_pin()\nheater.off()",
+		     "t:3: heater: cannot switch off (error -5)");
+}
+
+ZTEST(heater_script, test_shell_off_reports_a_failed_gpio)
+{
+	const struct shell *sh = shell_backend_dummy_get_ptr();
+
+	WAIT_FOR(shell_ready(sh), 1000000, k_msleep(10));
+	zassert_ok(heater_set(37000));
+	pin_broken = true;
+	zassert_equal(shell_execute_cmd(sh, "heater off"), -EIO);
 }
 
 /*

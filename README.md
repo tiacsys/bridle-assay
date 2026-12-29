@@ -23,7 +23,8 @@ There is no hardware. The device runs on a PC, and the parts below the driver in
 
 The first system function is the heater, with shell commands such as `heater set 37`. The
 manual shows how to use it: [Heat from the shell](doc/manual/tutorials/heat-from-the-shell.rst).
-Scripts in Lua use the heater too: [Heat with a script](doc/manual/tutorials/heat-with-a-script.rst).
+Scripts in Lua use the heater too. Start with the first assay:
+[Warm up and cool down](doc/manual/tutorials/warm-up-and-cool-down.rst).
 
 ## First steps
 

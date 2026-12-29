@@ -13,7 +13,7 @@ manifest:
     - name: bridle
       path: bridle
       remote: tiacsys
-      revision: cfb54a69ad687f780b8850eb1d8f0e4c8788d06e
+      revision: 0b49677363ac998ee752a97358eaa932fb683d73
       import:
         # Only the projects that the builds need. Bridle and Zephyr declare
         # many more, mostly HALs of chip vendors. The list applies to all

@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: 2026 TiaC Systems
+# SPDX-License-Identifier: Apache-2.0
+
+# A build of its own: the tests in tests/heater/script look at the bindings without the
+# application, and there "abort" leaves the heater on.
+common:
+  tags:
+    - bridle-assay
+    - script
+  platform_allow:
+    - native_sim
+    - native_sim/native/64
+    - mps2/an385
+  integration_platforms:
+    - native_sim
+    - mps2/an385
+tests:
+  bridle_assay.outputs_off: {}

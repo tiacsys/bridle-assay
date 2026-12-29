@@ -20,6 +20,7 @@ architecture becomes software with :external+zephyr:doc:`Zephyr <index>` and
    :maxdepth: 1
 
    tutorials/first-steps
+   tutorials/warm-up-and-cool-down
    tutorials/heat-from-the-shell
    tutorials/heat-with-a-script
    howto/test-a-script-on-the-pc

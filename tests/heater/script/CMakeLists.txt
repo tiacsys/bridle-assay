@@ -7,3 +7,11 @@ find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
 project(bridle_assay_heater_script LANGUAGES C)
 
 target_sources(app PRIVATE src/main.c)
+
+# The heater calls the test instead of gpio_pin_set_dt().
+get_property(libs GLOBAL PROPERTY ZEPHYR_LIBS)
+list(FILTER libs INCLUDE REGEX "subsys__heater$")
+if(NOT libs)
+  message(FATAL_ERROR "no library of the heater")
+endif()
+target_compile_options(${libs} PRIVATE -include ${CMAKE_CURRENT_SOURCE_DIR}/src/fault.h)
