@@ -25,6 +25,27 @@ tests:
       # The test reads and writes the shell through stdin and stdout.
       - platform:native_sim/native:CONFIG_UART_NATIVE_PTY_0_ON_STDINOUT=y
       - platform:native_sim/native/64:CONFIG_UART_NATIVE_PTY_0_ON_STDINOUT=y
+  sample.bridle_assay.heater_script:
+    harness: pytest
+    harness_config:
+      pytest_root:
+        - pytest/test_heater_script.py
+    extra_configs:
+      - platform:native_sim/native:CONFIG_UART_NATIVE_PTY_0_ON_STDINOUT=y
+      - platform:native_sim/native/64:CONFIG_UART_NATIVE_PTY_0_ON_STDINOUT=y
+  sample.bridle_assay.no_script:
+    extra_configs:
+      - CONFIG_SCRIPT=n
+  sample.bridle_assay.no_shell:
+    extra_configs:
+      - CONFIG_SHELL=n
+  sample.bridle_assay.no_shell_no_script:
+    extra_configs:
+      - CONFIG_SHELL=n
+      - CONFIG_SCRIPT=n
+  sample.bridle_assay.no_heater_script:
+    extra_configs:
+      - CONFIG_BRIDLE_ASSAY_HEATER_LUA=n
   sample.bridle_assay.no_heater_shell:
     extra_configs:
       - CONFIG_BRIDLE_ASSAY_HEATER_SHELL=n
