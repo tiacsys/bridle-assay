@@ -9,7 +9,8 @@ telemetry service of Bridle (``CONFIG_TELEMETRY``), which the application
 switches on. A reader gets the data as messages in CBOR. The page "Telemetry
 service" in the manual of Bridle describes the service and the messages.
 
-The application has no reader yet. Until then, the service keeps only the last
+On ``native_sim``, you can :doc:`watch the data in a browser
+<../howto/watch-in-a-browser>`. Without a reader, the service keeps only the last
 states.
 
 Samples
