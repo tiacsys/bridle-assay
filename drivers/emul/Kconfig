@@ -69,6 +69,13 @@ config BRIDLE_ASSAY_TUBE_VARIATION_PERCENT
 	  The volume of each new tube is up to this much more or less than the
 	  volume from devicetree. So two runs of an assay are different.
 
+config BRIDLE_ASSAY_TUBE_SHELL
+	bool "Shell commands of the emulated tube"
+	default y
+	depends on BRIDLE_ASSAY_TUBE && SHELL
+	help
+	  The command "tube" to insert a new tube and to read what it holds.
+
 # The conversion must not wait for normal threads. A real ADC does not either.
 if BRIDLE_ASSAY_SIGNALS
 

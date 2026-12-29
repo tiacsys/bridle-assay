@@ -71,6 +71,7 @@ tests:
       pytest_root:
         - pytest/test_pump_shell.py
         - pytest/test_measure_shell.py
+        - pytest/test_tube.py
     extra_configs:
       - platform:native_sim/native:CONFIG_UART_NATIVE_PTY_0_ON_STDINOUT=y
       - platform:native_sim/native/64:CONFIG_UART_NATIVE_PTY_0_ON_STDINOUT=y
