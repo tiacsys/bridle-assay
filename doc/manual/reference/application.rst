@@ -10,11 +10,12 @@ It contains the :doc:`heater <heater>`, the :doc:`syringe pump <pump>` and
 emulated hardware. The scripts
 ``assay``, ``dose``, ``heat``, ``record`` and ``too_hot`` from ``app/scripts/`` are in the
 firmware. The shell has the prompt ``script repl``, only for development
-(``CONFIG_SCRIPT_REPL``). On ``native_sim`` it also
+(``CONFIG_SCRIPT_REPL``). The heater and the pump publish their data, see
+:doc:`telemetry <telemetry>`. On ``native_sim`` the application also
 :doc:`runs a script from a file <../howto/test-a-script-on-the-pc>`.
 
-With measuring, a tick of the kernel is 0.1 ms in the whole application. Without
-``CONFIG_BRIDLE_ASSAY_MEASURE``, it is 10 ms on the emulated boards.
+A tick of the kernel is 0.1 ms in the whole application, because the measuring and the
+telemetry need exact times.
 
 .. list-table::
    :header-rows: 1
