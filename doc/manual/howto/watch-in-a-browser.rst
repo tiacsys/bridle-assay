@@ -45,7 +45,7 @@ If another program uses the port, the console shows this message again and again
 
 Then the browser shows the data of the first program. Stop the first program, or
 build with another port, for example with
-``-DCONFIG_TELEMETRY_WEBSOCKET_PORT=8081``. Open the page with this port.
+``-DCONFIG_TELEMETRY_WEBSOCKET_PORT=8082``. Open the page with this port.
 
 The page is a part of Bridle. The page "Live view in the browser" in the manual
 of Bridle describes it. The :doc:`reference <../reference/telemetry>` lists all
