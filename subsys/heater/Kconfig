@@ -70,6 +70,17 @@ config BRIDLE_ASSAY_HEATER_LUA
 	  The script binding of the heater: the table "heater" with the
 	  functions "set", "off", "temperature" and "reached".
 
+config BRIDLE_ASSAY_HEATER_RPC
+	bool "Heater methods for a program on the PC"
+	default y
+	depends on RPC
+	# To tell a script from the prompt
+	select SCRIPT_STATUS if SCRIPT
+	help
+	  The RPC binding of the heater: the methods "heater.set", "heater.off"
+	  and "heater.status". A heater that a program switched on goes off
+	  when the program is gone, during a script at its end.
+
 config BRIDLE_ASSAY_HEATER_TELEMETRY
 	bool "Heater in the telemetry"
 	default y

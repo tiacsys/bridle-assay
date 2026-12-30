@@ -141,6 +141,57 @@ A function with more arguments than listed raises an error.
 ``script abort`` does not run ``teardown()``. The application then stops the
 pump, see :ref:`outputs-off`.
 
+.. _pump-methods:
+
+Methods for a program on the PC
+*******************************
+
+With the RPC (``CONFIG_RPC``), a program calls these methods.
+Volumes are in ml and flow rates in ml/s, as in scripts. The limits are those of the
+emulated pump.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 25 10 65
+
+   * - Method
+     - Claim
+     - Parameters and result
+   * - ``pump.home``
+     - controls
+     - Result: ``command``, the number of this command.
+   * - ``pump.move``
+     - controls
+     - ``volume``: -10 to 10 ml, positive draws in. ``rate``: 0.001 to 2 ml/s, default
+       2 ml/s. Result: ``command``. Errors: busy, not homed, the volume does not fit, a fault.
+   * - ``pump.stop``
+     - controls
+     - None. Stops each command, also one of the shell.
+   * - ``pump.result``
+     - reads
+     - ``command``: a number. Result: ``result`` is ``running``, ``finished``, ``stopped``,
+       ``failed`` or ``replaced``, and ``latest`` is the number of the newest command.
+       ``replaced``: newer commands came, and the pump forgot the result. It remembers
+       the last 8.
+   * - ``pump.status``
+     - reads
+     - ``activity`` (``idle``, ``homing``, ``moving``), ``homed``, ``finished``, ``volume``
+       (ml, no value without homing or after a fault), ``moved`` (ml), ``fault``,
+       ``command`` (newest), ``ended`` (newest that ended) and ``result`` of it, or ``none``.
+
+``pump.home`` and ``pump.move`` return at once. If the answer to such a call is lost, ask
+``pump.status``: a larger ``command`` than before shows that the pump accepted a command.
+``pump.result`` returns ``not_found`` for 0 and for a number above the newest command.
+
+The numbers begin again after a restart of the device. So a program that connects again
+compares the number of the start, the first value of ``session`` in ``hello``. If it
+changed, the old numbers mean nothing.
+
+A method that ``controls`` returns ``busy`` while another part of the device has a claim.
+
+A movement that a program started stops when the program is gone, see :ref:`gone-program`.
+The code is in ``subsys/pump/pump_rpc.c``.
+
 Kconfig options
 ***************
 
@@ -159,6 +210,9 @@ Kconfig options
    * - ``CONFIG_BRIDLE_ASSAY_PUMP_LUA``
      - ``y`` with the script engine
      - The Lua functions.
+   * - ``CONFIG_BRIDLE_ASSAY_PUMP_RPC``
+     - ``y`` with the RPC
+     - The methods for a program on the PC.
    * - ``CONFIG_BRIDLE_ASSAY_PUMP_THREAD_PRIORITY``
      - ``-2``
      - Priority of the control thread.
