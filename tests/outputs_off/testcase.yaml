@@ -15,4 +15,7 @@ common:
     - native_sim
     - mps2/an385
 tests:
-  bridle_assay.outputs_off: {}
+  bridle_assay.outputs_off:
+    # The CPU of a CI runner can be five times slower than a PC. In QEMU, the
+    # steps of the pump then need more than the 60 s that twister gives.
+    timeout: 180

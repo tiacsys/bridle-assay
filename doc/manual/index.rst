@@ -25,10 +25,12 @@ architecture becomes software with :external+zephyr:doc:`Zephyr <index>` and
    tutorials/heat-with-a-script
    tutorials/pump-from-the-shell
    tutorials/pump-with-a-script
+   tutorials/measure-from-the-shell
    howto/test-a-script-on-the-pc
    howto/build-the-documentation
    reference/application
    reference/heater
    reference/pump
+   reference/measure
    explanation/functional-architecture
    explanation/from-the-paper-to-the-code

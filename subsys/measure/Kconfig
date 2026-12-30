@@ -1,0 +1,99 @@
+# SPDX-FileCopyrightText: 2026 TiaC Systems
+# SPDX-License-Identifier: Apache-2.0
+
+menuconfig BRIDLE_ASSAY_MEASURE
+	bool "Measuring"
+	depends on DT_HAS_TIAC_ASSAY_MEASURE_ENABLED
+	select ADC
+	select ZBUS
+	help
+	  The system function "measure". It samples analog channels, records them
+	  for listeners, and detects fluid on one channel. The devicetree node
+	  selects the ADC and the thresholds.
+
+if BRIDLE_ASSAY_MEASURE
+
+config BRIDLE_ASSAY_MEASURE_PERIOD_MS
+	int "Sampling period in milliseconds"
+	range 5 1000
+	default 10
+	help
+	  The service samples all channels together once in this time.
+
+config BRIDLE_ASSAY_MEASURE_BLOCK_SAMPLES
+	int "Samples in a block"
+	range 1 100
+	default 10
+	help
+	  A recording gives its samples to the listeners in blocks. A large block
+	  comes later, small blocks need more computing time.
+
+config BRIDLE_ASSAY_MEASURE_BLOCK_QUEUE
+	int "Blocks that wait for the listeners"
+	range 1 100
+	default 8
+	help
+	  If the listeners are too slow and this many blocks wait, the service
+	  drops new blocks and counts their samples.
+
+config BRIDLE_ASSAY_MEASURE_THREAD_PRIORITY
+	int "Priority of the sampling thread"
+	range -16 -1
+	default -3
+	help
+	  A cooperative priority, above the control threads of the heater and of
+	  the pump. A sample that is more than 1 ms late starts a new block.
+
+config BRIDLE_ASSAY_MEASURE_THREAD_STACK_SIZE
+	int "Stack size of the sampling thread"
+	default 1024
+	help
+	  Stack of the thread that reads the ADC.
+
+config BRIDLE_ASSAY_MEASURE_PUBLISHER_PRIORITY
+	int "Priority of the publisher thread"
+	range 0 14
+	default 13 if SCRIPT
+	default 14
+	help
+	  A preemptible priority for the thread that publishes the state and the
+	  samples on the zbus channels. The default is the lowest one, or one
+	  level above the script engine, so that a busy script does not stop the
+	  messages. With a shell, the shell is above this thread. Thus, a
+	  listener that spins cannot stop the shell.
+
+config BRIDLE_ASSAY_MEASURE_PUBLISHER_STACK_SIZE
+	int "Stack size of the publisher thread"
+	default 1024
+	help
+	  Listeners of the channels run on this stack.
+
+config BRIDLE_ASSAY_MEASURE_SHELL
+	bool "Measuring shell commands"
+	default y
+	depends on SHELL
+	help
+	  The shell binding of the measuring service: the commands
+	  "measure start", "measure stop" and "measure status".
+
+module = BRIDLE_ASSAY_MEASURE
+module-str = measure
+source "subsys/logging/Kconfig.template.log_config"
+
+# The emulated boards have ticks of 10 ms. The time stamps need less than 1 ms.
+configdefault SYS_CLOCK_TICKS_PER_SEC
+	default 10000
+
+# The shell has the lowest priority too. It must be above the publisher.
+if SHELL
+
+configdefault SHELL_THREAD_PRIORITY_OVERRIDE
+	default y
+
+configdefault SHELL_THREAD_PRIORITY
+	default 12 if SCRIPT
+	default 13
+
+endif # SHELL
+
+endif # BRIDLE_ASSAY_MEASURE

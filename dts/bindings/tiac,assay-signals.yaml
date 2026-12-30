@@ -1,0 +1,33 @@
+# SPDX-FileCopyrightText: 2026 TiaC Systems
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  Emulated analog signals for the emulated ADC of the measuring service.
+
+compatible: "tiac,assay-signals"
+
+properties:
+  measure:
+    type: phandle
+    required: true
+    description: The measuring service whose channels get the signals.
+
+  dry-millivolt:
+    type: int
+    default: 400
+    description: Voltage of the fluid detector without fluid.
+
+  wet-millivolt:
+    type: int
+    default: 2400
+    description: Voltage of the fluid detector full of fluid.
+
+  noise-millivolt:
+    type: int
+    default: 50
+    description: The noise is from minus this value to plus this value.
+
+  noise-seed:
+    type: int
+    default: 1
+    description: Start of the noise. The same seed gives the same noise.
