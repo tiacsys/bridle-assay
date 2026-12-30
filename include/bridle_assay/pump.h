@@ -181,6 +181,19 @@ enum pump_result pump_command_result(uint32_t command);
 int pump_stop(void);
 
 /**
+ * @brief Stop at once, if this command still runs
+ *
+ * With this, a caller stops only what it started. The function does not block.
+ *
+ * @param command Number from pump_home() or pump_move().
+ *
+ * @retval 0 The motor stands.
+ * @retval -ESRCH The command does not run. The function stopped nothing.
+ * @return Another negative error, as pump_stop().
+ */
+int pump_stop_command(uint32_t command);
+
+/**
  * @brief Read the state
  *
  * @param[out] state Copy of the current state.

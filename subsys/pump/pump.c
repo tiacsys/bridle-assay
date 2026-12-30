@@ -473,6 +473,29 @@ enum pump_result pump_command_result(uint32_t number)
 	return result;
 }
 
+/* Call with the lock, after update(). */
+static int stop(void)
+{
+	int rc = -ENODEV;
+
+	if (state.fault != PUMP_FAULT_DEVICE) {
+		rc = stepper_ctrl_stop(stepper);
+		if (rc != 0) {
+			fail(PUMP_FAULT_MOTOR);
+			return rc;
+		}
+	}
+	if (state.activity != PUMP_IDLE) {
+		if (state.activity == PUMP_MOVING) {
+			set_volume_from_driver();
+			settling = true;
+		}
+		end_command(PUMP_STOPPED);
+	}
+
+	return rc;
+}
+
 int pump_stop(void)
 {
 	int rc = -ENODEV;
@@ -480,19 +503,22 @@ int pump_stop(void)
 	K_SPINLOCK(&lock) {
 		/* A movement that ended already counts as ended. */
 		update();
-		if (state.fault != PUMP_FAULT_DEVICE) {
-			rc = stepper_ctrl_stop(stepper);
-			if (rc != 0) {
-				fail(PUMP_FAULT_MOTOR);
-				K_SPINLOCK_BREAK;
-			}
-		}
-		if (state.activity != PUMP_IDLE) {
-			if (state.activity == PUMP_MOVING) {
-				set_volume_from_driver();
-				settling = true;
-			}
-			end_command(PUMP_STOPPED);
+		rc = stop();
+	}
+
+	wake_threads();
+
+	return rc;
+}
+
+int pump_stop_command(uint32_t number)
+{
+	int rc = -ESRCH;
+
+	K_SPINLOCK(&lock) {
+		update();
+		if (state.activity != PUMP_IDLE && state.command == number) {
+			rc = stop();
 		}
 	}
 

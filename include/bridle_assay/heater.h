@@ -98,6 +98,33 @@ int32_t heater_max_target(void);
 int heater_set(int32_t target_mc);
 
 /**
+ * @brief heater_set() that gives the number of this setting
+ *
+ * With the number, a caller can later switch off only what it switched on, see
+ * heater_off_setting().
+ *
+ * @param target_mc As for heater_set().
+ * @param[out] setting Number of this setting, from 1, or NULL.
+ *
+ * @return As heater_set().
+ */
+int heater_set_numbered(int32_t target_mc, uint32_t *setting);
+
+/**
+ * @brief Switch the heater off, if nobody has set it since then
+ *
+ * The function does not block.
+ *
+ * @param setting Number from heater_set_numbered().
+ *
+ * @retval 0 The element has no power.
+ * @retval -ESRCH The heater is off, or another setting came after this one.
+ *                The function did nothing.
+ * @return Another negative error, as heater_off().
+ */
+int heater_off_setting(uint32_t setting);
+
+/**
  * @brief Switch the heater off
  *
  * The function switches the element off before it returns, also if the control

@@ -50,7 +50,8 @@ static const struct device *const sensor = DEVICE_DT_GET(DT_INST_PHANDLE(0, sens
  */
 static struct k_spinlock lock;
 static struct heater_state state;
-static bool power; /* The element is on. */
+static bool power;        /* The element is on. */
+static uint32_t settings; /* Number of the last accepted setting. */
 
 static K_SEM_DEFINE(command, 0, 1); /* Wakes the control thread. */
 static K_SEM_DEFINE(change, 0, 1);  /* Wakes the publisher thread. */
@@ -137,7 +138,7 @@ int32_t heater_max_target(void)
 	return MAX_TARGET;
 }
 
-int heater_set(int32_t target_mc)
+int heater_set_numbered(int32_t target_mc, uint32_t *setting)
 {
 	int rc = 0;
 
@@ -153,6 +154,14 @@ int heater_set(int32_t target_mc)
 			state.target_mc = target_mc;
 			state.on = true;
 			state.reached = is_reached(&state);
+			/* The number 0 is never a setting. */
+			settings++;
+			if (settings == 0) {
+				settings++;
+			}
+			if (setting != NULL) {
+				*setting = settings;
+			}
 			heater_observe(&state, power, false);
 		}
 	}
@@ -165,23 +174,56 @@ int heater_set(int32_t target_mc)
 	return rc;
 }
 
+int heater_set(int32_t target_mc)
+{
+	return heater_set_numbered(target_mc, NULL);
+}
+
+/* Call with the lock. */
+static int switch_off(void)
+{
+	int rc = -ENODEV;
+
+	state.on = false;
+	state.reached = false;
+	state.trip = HEATER_FAULT_NONE;
+	/* Here too: the control thread can hang in the sensor driver. */
+	if (gpio_is_ready_dt(&element)) {
+		rc = switch_element(false);
+	}
+	heater_observe(&state, power, false);
+
+	return rc;
+}
+
 int heater_off(void)
 {
 	int rc = -ENODEV;
 
 	K_SPINLOCK(&lock) {
-		state.on = false;
-		state.reached = false;
-		state.trip = HEATER_FAULT_NONE;
-		/* Here too: the control thread can hang in the sensor driver. */
-		if (gpio_is_ready_dt(&element)) {
-			rc = switch_element(false);
-		}
-		heater_observe(&state, power, false);
+		rc = switch_off();
 	}
 
 	k_sem_give(&change);
 	k_sem_give(&command);
+
+	return rc;
+}
+
+int heater_off_setting(uint32_t setting)
+{
+	int rc = -ESRCH;
+
+	K_SPINLOCK(&lock) {
+		if (state.on && setting == settings) {
+			rc = switch_off();
+		}
+	}
+
+	if (rc != -ESRCH) {
+		k_sem_give(&change);
+		k_sem_give(&command);
+	}
 
 	return rc;
 }
