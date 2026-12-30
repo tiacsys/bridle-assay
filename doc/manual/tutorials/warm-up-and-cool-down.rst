@@ -5,8 +5,8 @@ Warm up and cool down
 #####################
 
 In this tutorial, you run your first assay: an emulated heater warms to 37 °C,
-an emulated syringe pump adds 5 ml of liquid, and after 10 s the heater cools
-down again. It runs on your PC, without hardware, and takes about 15 minutes.
+an emulated syringe pump adds 5 ml of liquid, and the heater cools down again
+after an incubation of 10 s. It runs on your PC, without hardware, and takes about 15 minutes.
 
 You know Zephyr, and its host tools are installed, as the
 :external+zephyr:ref:`Getting Started Guide <getting_started>` says.
@@ -58,7 +58,7 @@ Run the assay
       [assay] warm: 36.712 C
       [assay] added: 5 ml
       [assay] cold: 29.989 C
-      script assay: done after 32724 ms, highest memory use 21896 bytes
+      script assay: done after 30520 ms, highest memory use 22584 bytes
 
 #. Ask the emulated syringe what it holds:
 
@@ -82,6 +82,10 @@ The script is ``bridle-assay/app/scripts/assay.lua``. The engine calls
 Each step is a function, and ``main()`` calls them in order. ``heat()`` does not
 wait, so the syringe fills while the heater warms up.
 
+The sample reacts as soon as the first liquid arrives. Thus ``add_liquid()``
+starts a timer with ``timer.start()`` before the pump moves. ``incubate()`` waits
+with ``join()`` only for the rest of the 10 s. The pump needs 2.5 s of them.
+
 ``wait_until`` waits for a condition. Give each wait a time limit: it ends the
 script with an error if the condition does not come.
 
@@ -99,11 +103,11 @@ Stop it
       uart:~$ script start assay
       uart:~$ script abort
       <wrn> bridle_assay: heater switched off after the script of assay (aborted)
-      script assay: aborted after 2000 ms, highest memory use 21312 bytes
+      script assay: aborted after 2010 ms, highest memory use 21868 bytes
       uart:~$ heater_plant status
-      element: off, temperature: 34572 millicelsius
+      element: off, temperature: 36457 millicelsius
       uart:~$ syringe status
-      volume: 3798 ul, overrun: no
+      volume: 3818 ul, overrun: no
 
    The emulated hardware shows: the heating element has no power, and the pump
    stopped before the syringe was full.
@@ -122,16 +126,26 @@ not run them:
 
    uart:~$ script repl assay
    lua> setup()
-   start at 34.01 C
+   start at 29.534 C
    lua> heat()
    lua> fill()
    filled: 5.0 ml
    lua> warm_up()
-   warm: 36.841 C
+   warm: 36.724 C
    lua> add_liquid()
    added: 5 ml
    lua> pump.volume()
    0.0
+
+``incubate()`` now waits for the rest of the time of the timer. If the time is
+already over, the script prints a warning and continues:
+
+.. code-block:: console
+
+   lua> incubate()
+   assay:57: warning: timer of 10 s expired 3.41 s before join()
+
+Without ``add_liquid()`` before it, ``incubate()`` waits the full 10 s.
 
 Leave the prompt with :kbd:`Ctrl+D`. Bridle keeps outputs on after
 :kbd:`Ctrl+D`, but this application switches the heater off and stops the pump,

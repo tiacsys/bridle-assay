@@ -38,7 +38,7 @@ Run the assay two times
       uart:~$ [full_assay] detector is dry
       ...
       uart:~$ [full_assay] cold
-      uart:~$ script full_assay: done after 87608 ms, highest memory use 33240 bytes
+      uart:~$ script full_assay: done after 87608 ms, highest memory use 33632 bytes
 
 #. Look at the tube:
 
@@ -54,9 +54,9 @@ Run the assay two times
       uart:~$ tube new
       uart:~$ script start full_assay
       ...
-      uart:~$ script full_assay: done after 85271 ms, highest memory use 33128 bytes
+      uart:~$ script full_assay: done after 85264 ms, highest memory use 33520 bytes
       uart:~$ tube status
-      holds: 5000 ul, volume up to the detector: 2906 ul
+      holds: 5000 ul, volume up to the detector: 2898 ul
 
 #. Click :guilabel:`Save recording`. The file contains both runs. You can open it
    later with :guilabel:`Open recording`, also without the application.
@@ -83,10 +83,10 @@ Compare the runs
         - -2.001
       * - ``script print: fluid detected``
         - 10.720
-        - 8.540
-        - -2.180
+        - 8.530
+        - -2.190
 
-   In the second run, the detector saw the fluid 2.180 s earlier. Most of this
+   In the second run, the detector saw the fluid 2.190 s earlier. Most of this
    time comes from the heater: the block was still at 29 °C from the first run, so
    it was warm earlier. The curve of the temperature shows this too.
 
@@ -102,8 +102,8 @@ Compare the runs
         - B − A
       * - ``script print: fluid detected``
         - 6.117
-        - 5.938
-        - -0.179
+        - 5.928
+        - -0.189
 
 .. figure:: images/compare-two-runs.png
    :alt: The curves of both runs, and a table with the times of the events
@@ -111,9 +111,23 @@ Compare the runs
    Both runs, aligned at ``script print: warm``. To see only this part, draw over it
    with the mouse.
 
-These 0.179 s come from the tube. The pump pushes 0.5 ml in a second, so it pushed
-approximately 90 µl less. The second tube is 89 µl smaller. The rest is the noise of
+These 0.189 s come from the tube. The pump pushes 0.5 ml in a second, so it pushed
+approximately 95 µl less. The second tube is 97 µl smaller. The rest is the noise of
 the detector.
+
+Look at the CPU load and the memory
+***********************************
+
+Below the curves of the heater, the pump and the measuring, the page shows three
+more plots. Each has one sample in a second.
+
+* ``script``: the heap for scripts, ``heap used`` and ``heap peak``. The last peak
+  of a run is the ``highest memory use`` that the shell shows.
+* ``kernel`` in %: the ``cpu load``. On ``native_sim``, it is about 0 % for this
+  script, because it mostly waits. A long calculation in a script counts, C code
+  does not. Real values need a board with a network.
+* ``kernel`` in B: the system heap. It stays at 0, because nothing takes memory
+  from it here.
 
 See the delay of the detector
 *****************************
@@ -123,13 +137,13 @@ The pump stops only after the fluid is at the detector. Look at this delay:
 #. Under :guilabel:`Compare with`, choose ``–``. The page shows only the first run.
 
 #. In the list of events, find ``measure fluid: true``. In the run above, its time is
-   16.550. The times are now those of the device.
+   16.190. The times are now those of the device.
 
 #. In the plot ``measure``, draw with the mouse over a short time before and after
    this event. Repeat this until the plot shows less than half a second.
 
-The curve ``fluid`` starts to rise at approximately 16.43 s: the fluid arrives. At
-16.55 s it is above 1600 mV, and the curve ``volume`` of the pump ends. The delay is
+The curve ``fluid`` starts to rise at approximately 16.07 s: the fluid arrives. At
+16.19 s it is above 1600 mV, and the curve ``volume`` of the pump ends. The delay is
 approximately 0.12 s. In this time, the pump pushes 60 µl more.
 
 These 60 µl come from the threshold of the detector: it reports the fluid only at

@@ -34,7 +34,7 @@ You need a workspace from :doc:`first-steps` and have done
 
       uart:~$ script start dose
       uart:~$ [dose] 36.712	5.0
-      script dose: done after 4510 ms, highest memory use 17216 bytes
+      script dose: done after 4510 ms, highest memory use 17756 bytes
       uart:~$ syringe status
       volume: 5000 ul, overrun: no
 
@@ -46,7 +46,7 @@ You need a workspace from :doc:`first-steps` and have done
       uart:~$ pump stop
       <wrn> bridle_assay: heater switched off after the script of dose (failed)
       dose:19: pump: somebody else stopped the movement
-      script dose: failed after 1000 ms, highest memory use 17256 bytes
+      script dose: failed after 1000 ms, highest memory use 17796 bytes
 
    The script does not go on with a wrong volume. ``teardown()`` and the
    application switched the heater off.

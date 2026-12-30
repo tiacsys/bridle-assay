@@ -43,7 +43,7 @@ Samples
    * -
      - ``heap used`` and ``heap peak`` of the system heap, in bytes
      - Together with the CPU load. Only the firmware with the live view has a
-       system heap.
+       system heap. It stays at 0 here.
    * - ``script``
      - ``heap used`` and ``heap peak`` of the running script, or of the last one,
        in bytes
