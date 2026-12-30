@@ -8,12 +8,17 @@
 #ifndef APP_TEST_H_
 #define APP_TEST_H_
 
+#include <stdbool.h>
 #include <stdint.h>
 
 #include <bridle/script/script.h>
 
 /* Heater and pump off, the syringe empty, no script. */
 void reset_hardware(void);
+
+/* The heater cannot switch its element, or the pump cannot stop its motor. */
+extern bool pin_broken;
+extern bool stop_broken;
 
 /* Wait until the pump stands. */
 void wait_for_pump(void);
