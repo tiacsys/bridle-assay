@@ -70,7 +70,8 @@ The pump has the same parts: ``subsys/pump/pump_shell.c``
 (``CONFIG_BRIDLE_ASSAY_PUMP_SHELL``), ``subsys/pump/pump_lua.c``
 (``CONFIG_BRIDLE_ASSAY_PUMP_LUA``) and ``pump_chan``.
 Measuring has ``subsys/measure/measure_shell.c``
-(``CONFIG_BRIDLE_ASSAY_MEASURE_SHELL``) and ``measure_chan``. A second channel,
+(``CONFIG_BRIDLE_ASSAY_MEASURE_SHELL``), ``subsys/measure/measure_lua.c``
+(``CONFIG_BRIDLE_ASSAY_MEASURE_LUA``) and ``measure_chan``. A second channel,
 ``measure_block_chan``, has the samples.
 
 To remove a modality, switch its binding off. The system function does not

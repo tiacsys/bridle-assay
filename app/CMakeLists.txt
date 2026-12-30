@@ -8,7 +8,8 @@ project(bridle_assay LANGUAGES C)
 
 target_sources(app PRIVATE src/main.c)
 
-if(CONFIG_SCRIPT AND (CONFIG_BRIDLE_ASSAY_HEATER OR CONFIG_BRIDLE_ASSAY_PUMP))
+if(CONFIG_SCRIPT AND (CONFIG_BRIDLE_ASSAY_HEATER OR CONFIG_BRIDLE_ASSAY_MEASURE OR
+   CONFIG_BRIDLE_ASSAY_PUMP))
   target_sources(app PRIVATE src/outputs_off.c)
 endif()
 
@@ -23,5 +24,6 @@ bridle_script(
   scripts/assay.lua
   scripts/dose.lua
   scripts/heat.lua
+  scripts/record.lua
   scripts/too_hot.lua
 )

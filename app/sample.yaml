@@ -29,12 +29,16 @@ tests:
       - platform:native_sim/native:CONFIG_UART_NATIVE_PTY_0_ON_STDINOUT=y
       - platform:native_sim/native/64:CONFIG_UART_NATIVE_PTY_0_ON_STDINOUT=y
   sample.bridle_assay.heater_script:
+    # QEMU runs in real time here, and each test starts it again. On a slow CI
+    # runner, this needs more than the 60 s that twister gives.
+    timeout: 180
     harness: pytest
     harness_config:
       pytest_root:
         - pytest/test_heater_script.py
         - pytest/test_assay.py
         - pytest/test_script_stop.py
+        - pytest/test_measure_script.py
     extra_configs:
       - platform:native_sim/native:CONFIG_UART_NATIVE_PTY_0_ON_STDINOUT=y
       - platform:native_sim/native/64:CONFIG_UART_NATIVE_PTY_0_ON_STDINOUT=y
@@ -51,6 +55,7 @@ tests:
   sample.bridle_assay.no_script_bindings:
     extra_configs:
       - CONFIG_BRIDLE_ASSAY_HEATER_LUA=n
+      - CONFIG_BRIDLE_ASSAY_MEASURE_LUA=n
       - CONFIG_BRIDLE_ASSAY_PUMP_LUA=n
   sample.bridle_assay.no_heater_shell:
     # The shell is on a pseudoterminal: stdout has the output of --script only.

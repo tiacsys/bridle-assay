@@ -15,6 +15,9 @@
 
 #include <bridle_assay/heater.h>
 #include <bridle_assay/pump.h>
+#ifdef CONFIG_BRIDLE_ASSAY_MEASURE
+#include <bridle_assay/measure.h>
+#endif
 
 LOG_MODULE_DECLARE(bridle_assay, CONFIG_BRIDLE_ASSAY_LOG_LEVEL);
 
@@ -26,6 +29,14 @@ static void pump_outputs_off(const struct script_report *report)
 	if (rc != 0) {
 		LOG_ERR("cannot stop the pump after %s: %d", report->script->name, rc);
 	}
+#endif
+}
+
+/* Not an output. But a recording that still runs would refuse the next one. */
+static void end_recording(void)
+{
+#ifdef CONFIG_BRIDLE_ASSAY_MEASURE
+	measure_stop();
 #endif
 }
 
@@ -56,6 +67,7 @@ static void ended(const struct script_report *report)
 	/* Each output on its own: the one that fails does not keep the other on. */
 	pump_outputs_off(report);
 	heater_outputs_off(report);
+	end_recording();
 }
 
 /* The name sorts before the listeners that can end the process. */
