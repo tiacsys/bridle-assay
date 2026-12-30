@@ -16,6 +16,8 @@
 
 #include <bridle_assay/pump.h>
 
+#include "pump_observer.h"
+
 LOG_MODULE_REGISTER(pump, CONFIG_BRIDLE_ASSAY_PUMP_LOG_LEVEL);
 
 BUILD_ASSERT(DT_NUM_INST_STATUS_OKAY(DT_DRV_COMPAT) == 1, "one pump is possible");
@@ -161,6 +163,7 @@ static void end_command(enum pump_result result)
 	state.ended = state.command;
 	state.result = result;
 	results[state.command % HISTORY] = result;
+	pump_observe(&state);
 }
 
 /* Call with the lock. The position is not reliable after a fault. */
@@ -188,6 +191,7 @@ static void settle(void)
 		settling = false;
 		(void)stepper_ctrl_stop(stepper);
 		set_volume_from_driver();
+		pump_observe(&state);
 	}
 }
 
@@ -388,6 +392,7 @@ int pump_home(uint32_t *number)
 			state.finished = false;
 			state.moved_ul = 0;
 			state.fault = PUMP_FAULT_NONE;
+			pump_observe(&state);
 			homing_step = gpio_pin_get_dt(&empty_switch) != 0 ? BACK_OFF : SEEK;
 			start_homing_step();
 			update();
@@ -433,6 +438,7 @@ int pump_move(int32_t volume_ul, uint32_t rate_ul_per_s, uint32_t *number)
 			state.moved_ul = 0;
 			start_ul = state.volume_ul;
 			target_ul = (int32_t)after;
+			pump_observe(&state);
 			if (start_movement(STEPS(target_ul), rate_ul_per_s)) {
 				if (number != NULL) {
 					*number = state.command;
@@ -586,9 +592,11 @@ static int pump_init(void)
 		LOG_ERR("a device is not ready, pump off");
 		state.fault = PUMP_FAULT_DEVICE;
 		k_sem_give(&change);
+		pump_observe(&state);
 		return -ENODEV;
 	}
 
+	pump_observe(&state);
 	k_thread_create(&control_thread, control_stack, K_THREAD_STACK_SIZEOF(control_stack),
 			control, NULL, NULL, NULL, CONFIG_BRIDLE_ASSAY_PUMP_THREAD_PRIORITY, 0,
 			K_NO_WAIT);

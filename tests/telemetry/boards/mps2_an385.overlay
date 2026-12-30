@@ -1,0 +1,30 @@
+/*
+ * SPDX-FileCopyrightText: 2026 TiaC Systems
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/* This board has no heater hardware: emulate it. */
+#include <bridle-assay/emul-heater.dtsi>
+
+/* This board has no pump hardware: emulate it. */
+#include <bridle-assay/emul-pump.dtsi>
+
+/*
+ * The timer of this board runs at 25 MHz. Its node has no clock, and the driver
+ * then takes 24 MHz.
+ */
+/ {
+	timer_clock: timer-clock {
+		compatible = "fixed-clock";
+		clock-frequency = <25000000>;
+		#clock-cells = <0>;
+	};
+};
+
+&timer0 {
+	clocks = <&timer_clock>;
+};
+
+&pump_stepper {
+	counter = <&timer0>;
+};
