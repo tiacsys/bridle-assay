@@ -6,7 +6,8 @@ Telemetry
 
 The heater, the pump and the measuring publish what they do on one time axis. They use the
 telemetry service of Bridle (``CONFIG_TELEMETRY``), which the application
-switches on. A reader gets the data as messages in CBOR. The page "Telemetry
+switches on. The application also reports the CPU load and the memory, with two
+groups of Bridle. A reader gets the data as messages in CBOR. The page "Telemetry
 service" in the manual of Bridle describes the service and the messages.
 
 On ``native_sim``, you can :doc:`watch the data in a browser
@@ -36,6 +37,22 @@ Samples
    * - ``measure``
      - Each channel of the ADC in mV, with its name from the devicetree
      - All the time: 100 times in a second, also without a recording
+   * - ``kernel``
+     - ``cpu load`` in %
+     - Once in a second, while a reader is connected.
+   * -
+     - ``heap used`` and ``heap peak`` of the system heap, in bytes
+     - Together with the CPU load. Only the firmware with the live view has a
+       system heap.
+   * - ``script``
+     - ``heap used`` and ``heap peak`` of the running script, or of the last one,
+       in bytes
+     - Once in a second, while a reader is connected.
+
+On ``native_sim``, the CPU load is about 0 % for the scripts of the application,
+because they mostly wait. A long calculation in a script counts. C code does not
+count: the simulated time stands still while it runs. Thus the application shows
+no real values today. That needs a board with a network.
 
 During a failure of the sensor or of the ADC and during homing, the value is not
 known. Then the curve has a gap.
@@ -177,6 +194,12 @@ Kconfig options
      - ``y`` with the telemetry
      - The measuring publishes its data. The time between two samples is
        ``CONFIG_BRIDLE_ASSAY_MEASURE_PERIOD_MS``.
+   * - ``CONFIG_TELEMETRY_KERNEL``
+     - ``y`` with the telemetry
+     - The group ``kernel``. An option of Bridle.
+   * - ``CONFIG_SCRIPT_TELEMETRY_MEMORY``
+     - ``y`` with the telemetry and the script engine
+     - The group ``script``. An option of Bridle.
 
-Without these options, the three services call no observer. They work in the same
+Without the options of the heater, the pump and the measuring, these three services call no observer. They work in the same
 way.

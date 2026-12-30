@@ -19,4 +19,13 @@ config BRIDLE_ASSAY_SCRIPT_FILE
 	help
 	  Add the options --script and --script-timeout to zephyr.exe.
 
+# The live view shows the CPU load and the memory too. These are defaults, and
+# not lines in prj.conf, so that a build without the telemetry or the script
+# engine has no warning.
+configdefault TELEMETRY_KERNEL
+	default y
+
+configdefault SCRIPT_TELEMETRY_MEMORY
+	default y
+
 source "Kconfig.zephyr"
