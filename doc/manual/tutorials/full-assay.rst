@@ -154,3 +154,5 @@ After a fault of the pump or a stopped homing, the script cannot know the volume
 and this message does not come. Do the same steps then. See :doc:`../reference/tube`.
 
 To stop the application, press ``Ctrl-C`` in the first window.
+
+Next, :doc:`compare two runs <compare-two-runs>` in a browser.
