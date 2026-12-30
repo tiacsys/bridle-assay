@@ -30,8 +30,12 @@ the PC. Two programs at the same time, for example in the tests, need two ports.
       uart:~$ script start assay
 
 The page shows how the block warms up and how the pump moves. A vertical line is
-the change of a state. After approximately 33 seconds, the shell shows
+the change of a state. After approximately 31 seconds, the shell shows
 ``script assay: done``.
+
+The page also shows the heap for scripts, the CPU load and the system heap. On
+``native_sim``, the CPU load is about 0 % for this script, because it mostly
+waits. A long calculation in a script counts, C code does not.
 
 If another program uses the port, the console shows this message again and again:
 

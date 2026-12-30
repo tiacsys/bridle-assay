@@ -7,11 +7,25 @@ module = BRIDLE_ASSAY
 module-str = Bridle Assay
 source "subsys/logging/Kconfig.template.log_config"
 
+# The prompt "script repl" needs memory for a long line, besides the loaded
+# script. With the default of Bridle, there is too little on a 64-bit CPU.
+configdefault SCRIPT_LUA_HEAP_SIZE
+	default 53248 if 64BIT && SCRIPT_REPL
+
 config BRIDLE_ASSAY_SCRIPT_FILE
 	bool "Run a script from a file of the PC"
 	default y
 	depends on SCRIPT && NATIVE_LIBRARY
 	help
 	  Add the options --script and --script-timeout to zephyr.exe.
+
+# The live view shows the CPU load and the memory too. These are defaults, and
+# not lines in prj.conf, so that a build without the telemetry or the script
+# engine has no warning.
+configdefault TELEMETRY_KERNEL
+	default y
+
+configdefault SCRIPT_TELEMETRY_MEMORY
+	default y
 
 source "Kconfig.zephyr"

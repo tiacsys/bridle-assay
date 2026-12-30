@@ -41,7 +41,7 @@ Run it
    .. code-block:: console
 
       uart:~$ tube status
-      holds: 3057 ul, volume up to the detector: 2995 ul
+      holds: 3062 ul, volume up to the detector: 2995 ul
 
 #. Wait for the end of the script:
 
@@ -50,7 +50,7 @@ Run it
       [full_assay] recorded
       [full_assay] syringe is empty
       [full_assay] cold
-      script full_assay: done after 87608 ms, highest memory use 22648 bytes
+      script full_assay: done after 87615 ms, highest memory use 22992 bytes
 
 #. Look at the recording. One minute has 6000 samples:
 
@@ -58,10 +58,10 @@ Run it
 
       uart:~$ measure status
       recording: finished, samples: 6000, missed: 0, lost: 0, fluid: yes, fault: none
-      fluid: 2351 mV
-      signal-a: 719 mV
-      signal-b: 1723 mV
-      signal-c: 2336 mV
+      fluid: 2403 mV
+      signal-a: 1716 mV
+      signal-b: 651 mV
+      signal-c: 1284 mV
 
 The detector stops the pump
 ***************************
@@ -78,7 +78,7 @@ the loop:
 and then stops the pump. The volume of the move is the upper limit: without
 fluid, the pump stops after 5 ml.
 
-In the run above, the pump pushed 62 µl more than the volume of the tube. The
+In the run above, the pump pushed 67 µl more than the volume of the tube. The
 detector causes 60 µl of them: it reports fluid only at 1600 mV, when it is 60 %
 full. The rest is the time until the pump stops. The detector looks every 10 ms,
 and the pump pushes 5 µl in this time. Noise makes a small difference too.
@@ -99,7 +99,7 @@ Use ``tube new`` between two runs.
       uart:~$ script start full_assay
       <wrn> bridle_assay: heater switched off after the script of full_assay (failed)
       full_assay:30: fluid at the detector, insert a new tube
-      script full_assay: failed after 98 ms, highest memory use 22288 bytes
+      script full_assay: failed after 98 ms, highest memory use 22632 bytes
 
 #. Insert a new tube. Then the script runs again:
 
@@ -113,7 +113,7 @@ Use ``tube new`` between two runs.
    .. code-block:: console
 
       uart:~$ tube status
-      holds: 5000 ul, volume up to the detector: 2991 ul
+      holds: 5000 ul, volume up to the detector: 3141 ul
 
    The first tube after a start is always the same: 2995 µl. The volume of each
    other tube is a little different, so the detector sees the fluid a little
@@ -134,7 +134,7 @@ Insert a tube that is larger than the 5 ml of the script, and start the script:
    [full_assay] warm
    <wrn> bridle_assay: heater switched off after the script of full_assay (failed)
    full_assay:55: no fluid at the detector, although the syringe is empty
-   script full_assay: failed after 13203 ms, highest memory use 22496 bytes
+   script full_assay: failed after 12703 ms, highest memory use 22840 bytes
 
 After an early end
 ******************

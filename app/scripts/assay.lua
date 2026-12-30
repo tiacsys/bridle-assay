@@ -7,7 +7,9 @@
 local WARM = 37
 local COLD = 30
 local VOLUME = 5 -- ml
-local INCUBATE = 10
+local INCUBATE = 10 -- s
+
+local incubation -- the timer of the incubation, started by add_liquid()
 
 -- The syringe must hold this volume. Somebody else can use the pump, too.
 local function expect_volume(ml)
@@ -39,6 +41,9 @@ end
 
 function add_liquid()
     expect_volume(VOLUME)
+    -- The sample reacts as soon as the first liquid arrives. Thus the time of the
+    -- incubation starts now, and not after the pump.
+    incubation = timer.start(INCUBATE)
     pump.move(-VOLUME)
     wait_until(pump.finished, { timeout = 60 })
     expect_volume(0)
@@ -46,7 +51,10 @@ function add_liquid()
 end
 
 function incubate()
-    sleep(INCUBATE)
+    -- Without add_liquid(), for example at the prompt: wait the full time.
+    local t = incubation or timer.start(INCUBATE)
+    incubation = nil
+    t:join() -- wait for the rest of the time
 end
 
 function cool_down()

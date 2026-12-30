@@ -99,6 +99,24 @@ def test_leave_the_prompt(dut: DeviceAdapter, shell: Shell):
     assert_no_power(shell)
 
 
+@pytest.mark.parametrize('script, line', [
+    ('assay', 'heat() fill() warm_up() add_liquid()'),
+    ('full_assay', 'heater.set(37) check() fill() warm_up() push()'),
+])
+def test_long_line_at_the_prompt(dut: DeviceAdapter, shell: Shell, script, line):
+    """With a loaded script, the prompt still has memory, also on a 64-bit CPU."""
+    if dut.device_config.type != 'native':
+        pytest.skip('the timing of the pump is not reliable in QEMU')
+    dut.write(f'script repl {script}\n'.encode())
+    time.sleep(0.5)
+    # The echo of the line does not contain the word "typed".
+    dut.write(f"{line} print('ty' .. 'ped')\n".encode())
+    text = lines(dut, 'typed|not enough memory')
+    assert 'not enough memory' not in text, text
+    dut.write(b'\x04')
+    lines(dut, f'script {script}: done')
+
+
 def test_prompt_after_a_heater_command(dut: DeviceAdapter, shell: Shell):
     """A heater that was on before the prompt is off afterwards."""
     shell.exec_command('heater set 40')
