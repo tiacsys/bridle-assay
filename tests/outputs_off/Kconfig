@@ -6,4 +6,7 @@ module = BRIDLE_ASSAY
 module-str = Bridle Assay
 source "subsys/logging/Kconfig.template.log_config"
 
+config APP_TEST_PARAMS
+	bool "Build the tests of the parameters of the scripts"
+
 source "Kconfig.zephyr"

@@ -42,6 +42,55 @@ The repository is a :external+zephyr:doc:`Zephyr module <develop/modules>` with
 the name ``bridle-assay``. Its file ``west.yml`` pins Bridle and zdocs to a
 commit. Bridle brings Zephyr.
 
+.. _assay-parameters:
+
+Parameters of the scripts
+*************************
+
+``assay`` and ``full_assay`` declare parameters. A start can give other values, for example
+``script start assay volume=2 incubate=30``. The defaults give the runs of the tutorials.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 20 20 25 35
+
+   * - Parameter
+     - Default
+     - Range
+     - Meaning
+   * - ``warm``
+     - 37 °C
+     - 30 to 90 °C
+     - Temperature of the block
+   * - ``cold``
+     - 30 °C
+     - 22 to 60 °C
+     - The script cools down below this
+   * - ``volume``
+     - 5 ml
+     - ``assay``: 0.1 to 10 ml. ``full_assay``: 3.5 to 10 ml.
+     - Liquid to add, or to push at most
+   * - ``incubate``
+     - 10 s
+     - 1 to 3600 s
+     - ``assay`` only
+   * - ``rate``
+     - 0.5 ml/s
+     - 0.2 to 2 ml/s
+     - ``full_assay`` only: flow rate of the push
+   * - ``record``
+     - 60 s
+     - 1 to 3600 s
+     - ``full_assay`` only
+
+The limits fit the emulated parts: the syringe holds 10 ml, and the tube up to the detector
+holds about 3 ml. A script can only declare numbers, so another devicetree needs other
+limits.
+
+``warm`` ends at 90 °C, although the heater accepts 94.5 °C. Near that temperature, the
+emulated block leaves the tolerance of the target from time to time. Then
+``heater.reached()`` is false, and ``full_assay`` fails in the recording.
+
 .. _outputs-off:
 
 When the application switches outputs off

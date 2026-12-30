@@ -11,10 +11,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#include <zephyr/drivers/gpio.h>
-#include <zephyr/drivers/stepper/stepper_ctrl.h>
 #include <zephyr/kernel.h>
-#include <zephyr/logging/log.h>
 #include <zephyr/ztest.h>
 
 #include <bridle/script/script.h>
@@ -26,9 +23,6 @@
 #include <bridle_assay/tube.h>
 
 #include "app_test.h"
-
-/* The module that the application declares. */
-LOG_MODULE_REGISTER(bridle_assay, CONFIG_BRIDLE_ASSAY_LOG_LEVEL);
 
 /* Heat, then give the control thread time to switch the element on. */
 #define HEAT    "heater.set(60) sleep(0.5)\n"
@@ -143,20 +137,6 @@ static enum pump_activity activity(void)
 	return state.activity;
 }
 
-void wait_for_pump(void)
-{
-	while (activity() != PUMP_IDLE) {
-		k_msleep(10);
-	}
-}
-
-/* The pump knows its position after this, and the syringe is empty. */
-static void home(void)
-{
-	zassert_ok(pump_home(NULL));
-	wait_for_pump();
-}
-
 /* The motor stands: the emulated plunger does not move any more. */
 static void assert_pump_stands(void)
 {
@@ -164,34 +144,6 @@ static void assert_pump_stands(void)
 
 	k_msleep(500);
 	zassert_equal(syringe_get_steps(), steps, "the motor runs");
-}
-
-static bool pin_broken;
-static bool stop_broken;
-
-/* Take the place of the drivers in the heater and the pump. */
-int test_pin_set_dt(const struct gpio_dt_spec *spec, int value)
-{
-	return pin_broken ? -EIO : gpio_pin_set_dt(spec, value);
-}
-
-int test_stepper_stop(const struct device *dev)
-{
-	return stop_broken ? -EIO : stepper_ctrl_stop(dev);
-}
-
-void reset_hardware(void)
-{
-	if (script_abort() == 0) {
-		(void)k_sem_take(&ended, K_SECONDS(10));
-	}
-	pin_broken = false;
-	stop_broken = false;
-	heater_off();
-	pump_stop();
-	home();
-	heater_plant_set_temperature(20000);
-	k_msleep(250);
 }
 
 static void before(void *fixture)

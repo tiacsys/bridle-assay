@@ -25,8 +25,9 @@
 
 #include "app_test.h"
 
-#define DURATION       "local RECORD = 60"
-#define SHORT_DURATION "local RECORD = 02"
+/* The default of the parameter "record", and a short one for the tests */
+#define DURATION       "record = { 60,"
+#define SHORT_DURATION "record = { 02,"
 #define SAMPLES        (2 * MSEC_PER_SEC / CONFIG_BRIDLE_ASSAY_MEASURE_PERIOD_MS)
 
 /* 60 % of the detector is the threshold: 60 ul. The noise can switch it earlier. */
@@ -164,4 +165,17 @@ ZTEST(full_assay, test_heater_off_in_the_recording)
 	run(SCRIPT_FAILED);
 	expect_message("the heater does not hold the temperature");
 	zassert_true(samples < SAMPLES / 2, "%u samples", samples);
+}
+
+/* Somebody else records: the script fails before anything moves. */
+ZTEST(full_assay, test_a_recording_of_somebody_else)
+{
+	uint32_t recording;
+
+	zassert_ok(measure_start(10 * MSEC_PER_SEC, &recording));
+	run(SCRIPT_FAILED);
+	expect_message("a recording runs already");
+	zassert_equal(tube_content(), 0, "%u", tube_content());
+	zassert_equal(syringe_get_volume(), 0, "%d", syringe_get_volume());
+	zassert_false(heater_plant_element_is_on());
 }

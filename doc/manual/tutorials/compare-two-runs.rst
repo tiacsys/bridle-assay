@@ -38,7 +38,7 @@ Run the assay two times
       uart:~$ [full_assay] detector is dry
       ...
       uart:~$ [full_assay] cold
-      uart:~$ script full_assay: done after 87608 ms, highest memory use 33632 bytes
+      uart:~$ script full_assay: done after 87615 ms, highest memory use 38304 bytes
 
 #. Look at the tube:
 
@@ -54,7 +54,7 @@ Run the assay two times
       uart:~$ tube new
       uart:~$ script start full_assay
       ...
-      uart:~$ script full_assay: done after 85264 ms, highest memory use 33520 bytes
+      uart:~$ script full_assay: done after 85231 ms, highest memory use 38320 bytes
       uart:~$ tube status
       holds: 5000 ul, volume up to the detector: 2898 ul
 

@@ -20,3 +20,9 @@ tests:
     # The CPU of a CI runner can be five times slower than a PC. In QEMU, the
     # steps of the pump then need more than the 60 s that twister gives.
     timeout: 360
+  # The assays run at their largest values, with a long recording. In QEMU, a
+  # program of its own needs about 380 s with a fifth of a CPU.
+  bridle_assay.params:
+    extra_configs:
+      - CONFIG_APP_TEST_PARAMS=y
+    timeout: 900

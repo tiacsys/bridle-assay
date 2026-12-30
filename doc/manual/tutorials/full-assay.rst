@@ -50,7 +50,7 @@ Run it
       [full_assay] recorded
       [full_assay] syringe is empty
       [full_assay] cold
-      script full_assay: done after 87615 ms, highest memory use 22992 bytes
+      script full_assay: done after 87615 ms, highest memory use 25928 bytes
 
 #. Look at the recording. One minute has 6000 samples:
 
@@ -74,6 +74,9 @@ the loop:
    :start-at: -- The closed loop
    :end-before: function record
 
+The values in ``params`` are the parameters of the script, for example
+``script start full_assay record=120``, see :ref:`assay-parameters`.
+
 ``pump.move()`` returns at once. The script waits until the detector sees fluid,
 and then stops the pump. The volume of the move is the upper limit: without
 fluid, the pump stops after 5 ml.
@@ -82,6 +85,9 @@ In the run above, the pump pushed 67 µl more than the volume of the tube. The
 detector causes 60 µl of them: it reports fluid only at 1600 mV, when it is 60 %
 full. The rest is the time until the pump stops. The detector looks every 10 ms,
 and the pump pushes 5 µl in this time. Noise makes a small difference too.
+
+Before anything moves, the script asks ``measure.recording()``. So a recording of somebody
+else ends the script at the start, not after the push.
 
 While the script records, it also watches the heater. If the sensor fails or
 somebody switches the heater off, the script ends at once with an error.
@@ -98,8 +104,8 @@ Use ``tube new`` between two runs.
 
       uart:~$ script start full_assay
       <wrn> bridle_assay: heater switched off after the script of full_assay (failed)
-      full_assay:30: fluid at the detector, insert a new tube
-      script full_assay: failed after 98 ms, highest memory use 22632 bytes
+      full_assay:39: fluid at the detector, insert a new tube
+      script full_assay: failed after 98 ms, highest memory use 25512 bytes
 
 #. Insert a new tube. Then the script runs again:
 
@@ -133,8 +139,8 @@ Insert a tube that is larger than the 5 ml of the script, and start the script:
    [full_assay] syringe is full
    [full_assay] warm
    <wrn> bridle_assay: heater switched off after the script of full_assay (failed)
-   full_assay:55: no fluid at the detector, although the syringe is empty
-   script full_assay: failed after 12703 ms, highest memory use 22840 bytes
+   full_assay:64: no fluid at the detector, although the syringe is empty
+   script full_assay: failed after 12902 ms, highest memory use 25512 bytes
 
 After an early end
 ******************
@@ -144,7 +150,7 @@ once:
 
 .. code-block:: console
 
-   full_assay:25: the syringe is not empty: pump home, wait for 'idle, homed: yes', then tube new, or the result is wrong
+   full_assay:34: the syringe is not empty: pump home, wait for 'idle, homed: yes', then tube new, or the result is wrong
 
 #. Use ``pump home``. The command returns at once.
 #. Wait until ``pump status`` shows ``activity: idle, homed: yes``.

@@ -6,7 +6,14 @@ cmake_minimum_required(VERSION 3.20.0)
 find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
 project(bridle_assay_outputs_off LANGUAGES C)
 
-target_sources(app PRIVATE src/full_assay.c src/main.c src/tube.c ../../app/src/outputs_off.c)
+# Two programs, so that each ends within its timeout: the parameters of the
+# scripts, and all other tests.
+target_sources(app PRIVATE src/helpers.c ../../app/src/outputs_off.c)
+if(CONFIG_APP_TEST_PARAMS)
+  target_sources(app PRIVATE src/params.c)
+else()
+  target_sources(app PRIVATE src/full_assay.c src/main.c src/tube.c)
+endif()
 
 # The scripts of the application, unchanged
 bridle_script(../../app/scripts/assay.lua ../../app/scripts/full_assay.lua)

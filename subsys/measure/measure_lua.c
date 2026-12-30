@@ -190,6 +190,18 @@ static int l_fluid(lua_State *L)
 	return 1;
 }
 
+/* Also a recording of somebody else. */
+static int l_recording(lua_State *L)
+{
+	struct measure_state state;
+
+	check_end(L, 0);
+	measure_get(&state);
+	lua_pushboolean(L, state.activity == MEASURE_RECORDING);
+
+	return 1;
+}
+
 static int l_value(lua_State *L)
 {
 	const char *name = luaL_checkstring(L, 1);
@@ -213,8 +225,9 @@ static int l_value(lua_State *L)
 }
 
 static const luaL_Reg measure_funcs[] = {
-	{"finished", l_finished}, {"fluid", l_fluid}, {"missed", l_missed}, {"start", l_start},
-	{"stop", l_stop},         {"value", l_value}, {NULL, NULL},
+	{"finished", l_finished},   {"fluid", l_fluid}, {"missed", l_missed},
+	{"recording", l_recording}, {"start", l_start}, {"stop", l_stop},
+	{"value", l_value},         {NULL, NULL},
 };
 
 SCRIPT_LUA_LIB_DEFINE(measure, measure_funcs);

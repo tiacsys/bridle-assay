@@ -8,9 +8,10 @@ module-str = Bridle Assay
 source "subsys/logging/Kconfig.template.log_config"
 
 # The prompt "script repl" needs memory for a long line, besides the loaded
-# script. With the default of Bridle, there is too little on a 64-bit CPU.
+# script. With the default of Bridle, there is too little for the complete assay.
 configdefault SCRIPT_LUA_HEAP_SIZE
 	default 53248 if 64BIT && SCRIPT_REPL
+	default 40960 if SCRIPT_REPL
 
 config BRIDLE_ASSAY_SCRIPT_FILE
 	bool "Run a script from a file of the PC"
