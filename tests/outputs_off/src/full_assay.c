@@ -166,3 +166,16 @@ ZTEST(full_assay, test_heater_off_in_the_recording)
 	expect_message("the heater does not hold the temperature");
 	zassert_true(samples < SAMPLES / 2, "%u samples", samples);
 }
+
+/* Somebody else records: the script fails before anything moves. */
+ZTEST(full_assay, test_a_recording_of_somebody_else)
+{
+	uint32_t recording;
+
+	zassert_ok(measure_start(10 * MSEC_PER_SEC, &recording));
+	run(SCRIPT_FAILED);
+	expect_message("a recording runs already");
+	zassert_equal(tube_content(), 0, "%u", tube_content());
+	zassert_equal(syringe_get_volume(), 0, "%d", syringe_get_volume());
+	zassert_false(heater_plant_element_is_on());
+}

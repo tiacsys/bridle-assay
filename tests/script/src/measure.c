@@ -202,6 +202,16 @@ ZTEST(measure_script, test_somebody_else_stops_the_recording)
 	     "measure.start(0.1)\n" WAIT);
 }
 
+ZTEST(measure_script, test_recording_of_anybody)
+{
+	done("assert(measure.recording() == false)\n"
+	     "lab.start(1000)\n"
+	     "assert(measure.recording() == true)\n"
+	     "measure.stop()\n"
+	     "assert(measure.recording() == false)\n");
+	expect_error("measure.recording(1)", "too many arguments");
+}
+
 ZTEST(measure_script, test_own_stop)
 {
 	done("measure.start(5)\nsleep(0.1) measure.stop()\n"

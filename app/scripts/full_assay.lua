@@ -21,6 +21,11 @@ local function wait_for_pump()
 end
 
 function check()
+    -- record() cannot start while somebody else records. Find this out now,
+    -- not after the heater and the pump have done their work. The text tells
+    -- the user what to do.
+    assert(not measure.recording(), "a recording runs already: use measure stop")
+
     -- Homing pushes a rest of the last run into the tube, and the detector does
     -- not see it. The volume is not known after a start, a fault or a stopped
     -- homing. Then pump.volume() is an error, and nobody notices a rest.

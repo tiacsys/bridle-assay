@@ -115,6 +115,8 @@ millivolts.
    * - ``measure.finished()``
      - ``true`` if the last recording of this script ran to its end, or if this
        script stopped it. ``false`` while it runs.
+   * - ``measure.recording()``
+     - ``true`` while a recording runs, also one of somebody else.
    * - ``measure.missed()``
      - Number of missing samples in this recording so far.
    * - ``measure.fluid()``
