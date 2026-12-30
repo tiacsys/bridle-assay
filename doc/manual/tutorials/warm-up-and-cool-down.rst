@@ -58,7 +58,7 @@ Run the assay
       [assay] warm: 36.712 C
       [assay] added: 5 ml
       [assay] cold: 29.989 C
-      script assay: done after 30520 ms, highest memory use 22584 bytes
+      script assay: done after 30520 ms, highest memory use 24712 bytes
 
 #. Ask the emulated syringe what it holds:
 
@@ -77,14 +77,23 @@ The script is ``bridle-assay/app/scripts/assay.lua``. The engine calls
 
 .. literalinclude:: ../../../app/scripts/assay.lua
    :language: lua
-   :start-at: local WARM
+   :start-at: -- Other values:
+
+The table ``params`` declares the parameters of the script. The first value of each one is
+the default. A start can give other values, within the limits:
+
+.. code-block:: console
+
+   uart:~$ script start assay volume=2 incubate=30
+
+See :ref:`assay-parameters`.
 
 Each step is a function, and ``main()`` calls them in order. ``heat()`` does not
 wait, so the syringe fills while the heater warms up.
 
 The sample reacts as soon as the first liquid arrives. Thus ``add_liquid()``
 starts a timer with ``timer.start()`` before the pump moves. ``incubate()`` waits
-with ``join()`` only for the rest of the 10 s. The pump needs 2.5 s of them.
+with ``join()`` only for the rest of the time, by default 10 s. The pump needs 2.5 s of them.
 
 ``wait_until`` waits for a condition. Give each wait a time limit: it ends the
 script with an error if the condition does not come.
@@ -103,11 +112,11 @@ Stop it
       uart:~$ script start assay
       uart:~$ script abort
       <wrn> bridle_assay: heater switched off after the script of assay (aborted)
-      script assay: aborted after 2010 ms, highest memory use 21868 bytes
+      script assay: aborted after 2000 ms, highest memory use 24584 bytes
       uart:~$ heater_plant status
-      element: off, temperature: 36457 millicelsius
+      element: off, temperature: 35023 millicelsius
       uart:~$ syringe status
-      volume: 3818 ul, overrun: no
+      volume: 3798 ul, overrun: no
 
    The emulated hardware shows: the heating element has no power, and the pump
    stopped before the syringe was full.
@@ -143,7 +152,7 @@ already over, the script prints a warning and continues:
 .. code-block:: console
 
    lua> incubate()
-   assay:57: warning: timer of 10 s expired 3.41 s before join()
+   assay:60: warning: timer of 10 s expired 3.41 s before join()
 
 Without ``add_liquid()`` before it, ``incubate()`` waits the full 10 s.
 

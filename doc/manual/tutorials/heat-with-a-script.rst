@@ -30,7 +30,7 @@ You need a workspace from :doc:`first-steps`. If the workspace is older, run
 
       uart:~$ script start heat
       [heat] 36.712
-      script heat: done after 4510 ms, highest memory use 15112 bytes
+      script heat: done after 4510 ms, highest memory use 15168 bytes
 
    ``heater.set()`` returns at once. ``wait_until()`` waits until the heater
    reached the target.
@@ -41,7 +41,7 @@ You need a workspace from :doc:`first-steps`. If the workspace is older, run
 
       uart:~$ script start too_hot
       too_hot:6: the target must be from 25.0 to 94.5 C
-      script too_hot: failed after 0 ms, highest memory use 13660 bytes
+      script too_hot: failed after 0 ms, highest memory use 13688 bytes
 
 #. A script does not wait for a heater that cannot heat:
 
@@ -50,7 +50,7 @@ You need a workspace from :doc:`first-steps`. If the workspace is older, run
       uart:~$ heater_plant sensor fail
       uart:~$ script start heat
       heat:7: heater: sensor failure
-      script heat: failed after 0 ms, highest memory use 15124 bytes
+      script heat: failed after 0 ms, highest memory use 15180 bytes
 
    Repair the sensor with ``heater_plant sensor ok``.
 
