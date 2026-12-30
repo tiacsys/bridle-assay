@@ -6,10 +6,10 @@ cmake_minimum_required(VERSION 3.20.0)
 find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
 project(bridle_assay_outputs_off LANGUAGES C)
 
-target_sources(app PRIVATE src/main.c src/tube.c ../../app/src/outputs_off.c)
+target_sources(app PRIVATE src/full_assay.c src/main.c src/tube.c ../../app/src/outputs_off.c)
 
-# The script of the application, unchanged
-bridle_script(../../app/scripts/assay.lua)
+# The scripts of the application, unchanged
+bridle_script(../../app/scripts/assay.lua ../../app/scripts/full_assay.lua)
 
 # The heater and the pump call the test instead of their drivers.
 get_property(libs GLOBAL PROPERTY ZEPHYR_LIBS)

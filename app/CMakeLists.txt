@@ -23,6 +23,7 @@ endif()
 bridle_script(
   scripts/assay.lua
   scripts/dose.lua
+  scripts/full_assay.lua
   scripts/heat.lua
   scripts/record.lua
   scripts/too_hot.lua

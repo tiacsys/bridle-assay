@@ -63,6 +63,7 @@ tests:
     harness_config:
       pytest_root:
         - pytest/test_script_file.py
+        - pytest/test_full_assay.py
     extra_configs:
       - CONFIG_BRIDLE_ASSAY_HEATER_SHELL=n
   sample.bridle_assay.pump_shell:
