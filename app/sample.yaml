@@ -87,3 +87,31 @@ tests:
     filter: CONFIG_ARCH_POSIX
     extra_args:
       - EXTRA_CONF_FILE=live-view.conf
+  # The program of the tutorial, with the application. It needs cbor2 and runs
+  # in the time of the PC.
+  sample.bridle_assay.rpc:
+    # The program uses the sockets of the PC.
+    filter: CONFIG_ARCH_POSIX
+    integration_platforms:
+      - native_sim
+    timeout: 240
+    harness: pytest
+    harness_config:
+      pytest_root:
+        - pytest/test_operate.py
+    extra_args:
+      - EXTRA_CONF_FILE=rpc.conf
+      - EXTRA_DTC_OVERLAY_FILE=rpc.overlay
+    extra_configs:
+      - platform:native_sim/native:CONFIG_UART_NATIVE_PTY_0_ON_STDINOUT=y
+      - platform:native_sim/native/64:CONFIG_UART_NATIVE_PTY_0_ON_STDINOUT=y
+      # Tests that run at the same time on one PC need different ports.
+      - platform:native_sim/native:CONFIG_RPC_TCP_PORT=28181
+      - platform:native_sim/native/64:CONFIG_RPC_TCP_PORT=28182
+  # Watch and operate at the same time.
+  sample.bridle_assay.rpc_live_view:
+    build_only: true
+    filter: CONFIG_ARCH_POSIX
+    extra_args:
+      - EXTRA_CONF_FILE="live-view.conf;rpc.conf"
+      - EXTRA_DTC_OVERLAY_FILE=rpc.overlay
