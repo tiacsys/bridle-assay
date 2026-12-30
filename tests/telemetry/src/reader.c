@@ -16,6 +16,7 @@
 
 struct samples temperatures = {.group = "heater"};
 struct samples volumes = {.group = "pump"};
+struct signals signals;
 struct change changes[200];
 size_t change_count;
 uint32_t lost;
@@ -24,6 +25,7 @@ static struct telemetry_reader reader;
 static uint8_t buffer[CONFIG_TELEMETRY_MESSAGE_SIZE];
 static struct message_r message;
 static uint32_t temperature_group;
+static uint32_t signal_group;
 
 static void copy(char *to, size_t size, const struct zcbor_string *from)
 {
@@ -31,6 +33,11 @@ static void copy(char *to, size_t size, const struct zcbor_string *from)
 
 	memcpy(to, from->value, length);
 	to[length] = '\0';
+}
+
+static bool is_text(const struct zcbor_string *string, const char *text)
+{
+	return string->len == strlen(text) && memcmp(string->value, text, string->len) == 0;
 }
 
 static void add_event(const struct event *event)
@@ -59,11 +66,31 @@ static void add_event(const struct event *event)
 	}
 }
 
+static void add_signals(const struct block *block)
+{
+	size_t size = signals.channels * sizeof(int16_t);
+
+	zassert_equal(block->block_data.len % size, 0);
+	signals.blocks++;
+	for (size_t i = 0; i < block->block_data.len / size; i++) {
+		zassert_true(signals.count < ARRAY_SIZE(signals.list));
+		signals.list[signals.count].at = block->block_at + i * block->block_period;
+		memcpy(signals.list[signals.count].values, &block->block_data.value[i * size],
+		       size);
+		signals.count++;
+	}
+}
+
 static void add_block(const struct block *block)
 {
 	bool heater = block->block_group == temperature_group;
 	struct samples *samples = heater ? &temperatures : &volumes;
 	size_t size = heater ? 2 * sizeof(int32_t) : sizeof(int32_t);
+
+	if (block->block_group == signal_group) {
+		add_signals(block);
+		return;
+	}
 
 	zassert_equal(block->block_data.len % size, 0);
 	for (size_t i = 0; i < block->block_data.len / size; i++) {
@@ -77,6 +104,28 @@ static void add_block(const struct block *block)
 			memcpy(&sample->element,
 			       &block->block_data.value[i * size + sizeof(int32_t)],
 			       sizeof(int32_t));
+		}
+	}
+}
+
+static void add_group(uint32_t number, const struct group_info *group)
+{
+	if (is_text(&group->group_info_name, temperatures.group)) {
+		temperature_group = number;
+	} else if (is_text(&group->group_info_name, "measure")) {
+		signal_group = number;
+		signals.period_us = group->group_info_period;
+		signals.channels = group->group_info_channels_channel_info_m_count;
+		zassert_true(signals.channels <= ARRAY_SIZE(signals.names));
+		zassert_equal(group->group_info_type_choice, group_info_type_i16_tstr_c);
+		for (size_t i = 0; i < signals.channels; i++) {
+			const struct channel_info *channel =
+				&group->group_info_channels_channel_info_m[i];
+
+			copy(signals.names[i], sizeof(signals.names[i]),
+			     &channel->channel_info_name);
+			copy(signals.units[i], sizeof(signals.units[i]),
+			     &channel->channel_info_unit);
 		}
 	}
 }
@@ -96,13 +145,7 @@ static bool read_one(k_timeout_t timeout)
 			add_event(&message.message_hello_m.map_states_event_m[i]);
 		}
 		for (size_t i = 0; i < message.message_hello_m.map_groups_group_info_m_count; i++) {
-			const struct zcbor_string *name =
-				&message.message_hello_m.map_groups_group_info_m[i].group_info_name;
-
-			if (name->len == strlen(temperatures.group) &&
-			    memcmp(name->value, temperatures.group, name->len) == 0) {
-				temperature_group = i;
-			}
+			add_group(i, &message.message_hello_m.map_groups_group_info_m[i]);
 		}
 		break;
 	case message_block_m_c:
@@ -123,6 +166,11 @@ void reader_open(void)
 {
 	temperatures.count = 0;
 	volumes.count = 0;
+	signals.count = 0;
+	signals.blocks = 0;
+	signals.channels = 0;
+	temperature_group = UINT32_MAX;
+	signal_group = UINT32_MAX;
 	change_count = 0;
 	lost = 0;
 	zassert_ok(telemetry_open(&reader));

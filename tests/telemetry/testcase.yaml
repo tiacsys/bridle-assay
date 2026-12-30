@@ -4,8 +4,6 @@
 common:
   tags:
     - bridle-assay
-    - heater
-    - pump
     - telemetry
   platform_allow:
     - native_sim
@@ -18,3 +16,16 @@ tests:
   bridle_assay.telemetry:
     # On a slow CI runner, QEMU needs more than the 60 s that twister gives.
     timeout: 240
+    tags:
+      - heater
+      - pump
+  # A separate build: the decoder reads up to 8 states, all services have 9.
+  bridle_assay.telemetry.measure:
+    tags:
+      - measure
+    extra_configs:
+      - CONFIG_BRIDLE_ASSAY_HEATER=n
+      - CONFIG_BRIDLE_ASSAY_PUMP=n
+      - CONFIG_BRIDLE_ASSAY_MEASURE=y
+      # As a real reader. A cooperative thread would delay the samples.
+      - CONFIG_ZTEST_THREAD_PRIORITY=5

@@ -12,7 +12,8 @@ set(decoder ${ZEPHYR_BRIDLE_MODULE_DIR}/tests/subsys/telemetry/src/decoder)
 target_include_directories(app PRIVATE ${decoder})
 target_sources(app PRIVATE
   ${decoder}/telemetry_decode.c
-  src/heater.c
-  src/pump.c
   src/reader.c
 )
+target_sources_ifdef(CONFIG_BRIDLE_ASSAY_HEATER app PRIVATE src/heater.c)
+target_sources_ifdef(CONFIG_BRIDLE_ASSAY_PUMP app PRIVATE src/pump.c)
+target_sources_ifdef(CONFIG_BRIDLE_ASSAY_MEASURE app PRIVATE src/measure.c)

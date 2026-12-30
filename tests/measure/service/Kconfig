@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: 2026 TiaC Systems
+# SPDX-License-Identifier: Apache-2.0
+
+# The test is the observer. tests/script has a build without one.
+config TEST_OBSERVER
+	bool
+	default y
+	select BRIDLE_ASSAY_MEASURE_OBSERVER
+
+source "Kconfig.zephyr"

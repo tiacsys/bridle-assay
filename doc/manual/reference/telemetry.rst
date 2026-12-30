@@ -4,7 +4,7 @@
 Telemetry
 #########
 
-The heater and the pump publish what they do on one time axis. They use the
+The heater, the pump and the measuring publish what they do on one time axis. They use the
 telemetry service of Bridle (``CONFIG_TELEMETRY``), which the application
 switches on. A reader gets the data as messages in CBOR. The page "Telemetry
 service" in the manual of Bridle describes the service and the messages.
@@ -32,9 +32,12 @@ Samples
      - ``volume`` in ml
      - While the pump moves a volume: 50 times in a second, and at the start
        and at the end. After homing: one sample.
+   * - ``measure``
+     - Each channel of the ADC in mV, with its name from the devicetree
+     - All the time: 100 times in a second, also without a recording
 
-During a sensor failure and during homing, the value is not known. Then the
-curve has a gap.
+During a failure of the sensor or of the ADC and during homing, the value is not
+known. Then the curve has a gap.
 
 If the element goes off without a measurement, there is one more sample at this
 time. It has the old temperature and 0 for the element. This happens at a sensor
@@ -63,6 +66,10 @@ States
 Each change of a state is an event. A new reader gets the last value of each
 state first.
 
+The times of the events are not always in order. A change of ``fluid`` has the time
+of its sample. A command that comes while the ADC reads this sample has a later
+time, but its event comes first.
+
 .. list-table::
    :header-rows: 1
 
@@ -89,19 +96,31 @@ state first.
      - ``fault``
      - ``none``, ``end switch``, ``homing failed``, ``motor failure``,
        ``device not ready``
+   * - ``measure``
+     - ``recording``
+     - true during a recording. The samples between its start and its end are
+       the samples of the recording. If ``measure stop`` comes while the ADC
+       reads, the curve has one sample more.
+   * -
+     - ``fluid``
+     - true if the detector sees fluid. A change has the time of its sample.
+   * -
+     - ``fault``
+     - ``none``, ``ADC failure``, ``device not ready``
 
 How it works
 ************
 
-The heater and the pump do not know the telemetry. They call an observer, in
-``heater_observer.h`` and ``pump_observer.h``, at the time of each change.
-``heater_telemetry.c`` and ``pump_telemetry.c`` are these observers.
+The heater, the pump and the measuring do not know the telemetry. They call an
+observer, for example in ``heater_observer.h``, at the time of each change.
+``heater_telemetry.c``, ``pump_telemetry.c`` and ``measure_telemetry.c`` are
+these observers.
 
 The zbus channels are not sufficient for this. Their messages come from a
-thread of low priority, so they are late. States can be missing, and a constant
-temperature gives no message.
+thread of low priority, so they are late. States can be missing, a constant
+temperature gives no message, and the signals come only during a recording.
 
-The observer runs while the heater or the pump holds its lock. It never waits,
+The observer runs while the service holds its lock. It never waits,
 also if the reader of the telemetry hangs. Thus the control makes the same
 decisions as before.
 
@@ -153,6 +172,10 @@ Kconfig options
    * - ``CONFIG_BRIDLE_ASSAY_PUMP_TELEMETRY_PERIOD_MS``
      - ``20``
      - Time between two samples of the volume, in milliseconds.
+   * - ``CONFIG_BRIDLE_ASSAY_MEASURE_TELEMETRY``
+     - ``y`` with the telemetry
+     - The measuring publishes its data. The time between two samples is
+       ``CONFIG_BRIDLE_ASSAY_MEASURE_PERIOD_MS``.
 
-Without the first two options, the code of the heater and of the pump does not
-change.
+Without these options, the three services call no observer. They work in the same
+way.
