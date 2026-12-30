@@ -50,6 +50,12 @@ static K_SEM_DEFINE(ready, 0, 1);
 static int32_t filled_ul;
 static int32_t added_ul;
 uint32_t content_at_detection;
+/* When the script printed these lines, in ms */
+static int64_t go_ms;
+static int64_t added_ms;
+static int64_t incubated_ms;
+/* The lines with a warning */
+static int warnings;
 /* Somebody else moves this volume when the assay prints a line with this start. */
 static const char *foreign_at;
 static int32_t foreign_ul;
@@ -61,11 +67,18 @@ static void on_output(const struct script *script, const char *line)
 	if (foreign_at != NULL && strncmp(line, foreign_at, strlen(foreign_at)) == 0) {
 		(void)pump_move(foreign_ul, pump_max_rate(), NULL);
 	}
+	if (strstr(line, "warning:") != NULL) {
+		warnings++;
+	}
 	if (strcmp(line, "go") == 0) {
+		go_ms = k_uptime_get();
 		k_sem_give(&ready);
+	} else if (strcmp(line, "incubated") == 0) {
+		incubated_ms = k_uptime_get();
 	} else if (strncmp(line, "filled:", 7) == 0) {
 		filled_ul = syringe_get_volume();
 	} else if (strncmp(line, "added:", 6) == 0) {
+		added_ms = k_uptime_get();
 		added_ul = syringe_get_volume();
 	} else if (strcmp(line, "fluid detected") == 0) {
 		content_at_detection = tube_content();
@@ -186,6 +199,7 @@ static void before(void *fixture)
 	ARG_UNUSED(fixture);
 
 	reset_hardware();
+	warnings = 0;
 }
 
 ZTEST_SUITE(outputs_off, NULL, NULL, before, NULL, NULL);
@@ -416,6 +430,34 @@ ZTEST(outputs_off, test_the_assay_moves_the_liquid)
 	run_assay(NULL, 0, SCRIPT_DONE);
 	zassert_equal(filled_ul, 5000, "%d", filled_ul);
 	zassert_equal(added_ul, 0, "%d", added_ul);
+	zassert_equal(warnings, 0);
+}
+
+/* Run the assay with this main(), and return the time from "go" to "incubated". */
+static int64_t time_of_incubation(const char *main_function)
+{
+	go_ms = 0;
+	incubated_ms = 0;
+	start_assay_with(main_function);
+	zassert_ok(k_sem_take(&ended, K_SECONDS(120)), "the assay does not end");
+	zassert_equal(result, SCRIPT_DONE, "%s", message);
+	zassert_equal(warnings, 0);
+
+	return incubated_ms - go_ms;
+}
+
+/* The incubation is 10 s. It counts from the start of the pump, not from its end. */
+ZTEST(outputs_off, test_the_assay_incubates_from_the_start_of_the_pump)
+{
+	int64_t time = time_of_incubation("function main() heat() fill() warm_up() print('go')\n"
+					  "add_liquid() incubate() print('incubated') end");
+
+	zassert_true(added_ms - go_ms > 2000, "the pump took %lld ms", added_ms - go_ms);
+	zassert_within(time, 10000, 200, "%lld ms", time);
+
+	/* Alone, as at the prompt: the full time. */
+	time = time_of_incubation("function main() print('go') incubate() print('incubated') end");
+	zassert_within(time, 10000, 200, "%lld ms", time);
 }
 
 /* Somebody else changes the volume: the assay must not add a wrong one. */
