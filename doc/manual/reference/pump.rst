@@ -146,7 +146,7 @@ pump, see :ref:`outputs-off`.
 Methods for a program on the PC
 *******************************
 
-With the RPC (``CONFIG_RPC``), a program calls these methods.
+With :doc:`the RPC <../tutorials/operate-from-a-program>`, a program calls these methods.
 Volumes are in ml and flow rates in ml/s, as in scripts. The limits are those of the
 emulated pump.
 

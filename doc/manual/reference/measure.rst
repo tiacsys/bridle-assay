@@ -155,7 +155,7 @@ If a script does not end as ``done``, the application stops the recording, see
 Methods for a program on the PC
 *******************************
 
-With the RPC (``CONFIG_RPC``), a program calls these methods.
+With :doc:`the RPC <../tutorials/operate-from-a-program>`, a program calls these methods.
 
 .. list-table::
    :header-rows: 1

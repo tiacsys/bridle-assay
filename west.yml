@@ -20,6 +20,7 @@ manifest:
         # nested imports too. Add a project here before you use it.
         name-allowlist:
           - cmsis_6
+          - littlefs
           - lua
           - lvgl
           - mbedtls

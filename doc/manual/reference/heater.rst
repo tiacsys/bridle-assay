@@ -142,7 +142,7 @@ does, see :ref:`outputs-off`.
 Methods for a program on the PC
 *******************************
 
-With the RPC (``CONFIG_RPC``), a program calls these methods.
+With :doc:`the RPC <../tutorials/operate-from-a-program>`, a program calls these methods.
 Temperatures are in °C.
 
 .. list-table::

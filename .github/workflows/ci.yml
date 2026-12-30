@@ -39,6 +39,10 @@ jobs:
           app-path: bridle-assay
           toolchains: arm-zephyr-eabi
 
+      # For the test of the program that operates the device.
+      - name: Install the packages of the program
+        run: pip install -r bridle-assay/app/client/requirements.txt
+
       - name: Run the tests
         run: >-
           west twister -T bridle-assay/app -T bridle-assay/tests

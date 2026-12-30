@@ -83,6 +83,21 @@ of Zephyr, section "Install dependencies".
    west twister -T bridle-assay/app -T bridle-assay/tests -p native_sim -p mps2/an385 --inline-logs
    ```
 
+## Operate the device from a program
+
+On `native_sim`, a program on the PC can heat, pump, measure and send scripts over TCP at
+the port 8081, only on the same PC. There is no login.
+
+```sh
+pip install -r bridle-assay/app/client/requirements.txt
+west build -p -b native_sim/native/64 bridle-assay/app -- \
+      -DEXTRA_CONF_FILE=rpc.conf -DEXTRA_DTC_OVERLAY_FILE=rpc.overlay
+build/zephyr/zephyr.exe --rt
+```
+
+In a second window, run `python bridle-assay/app/client/operate.py`. The manual explains it:
+[Operate the device from a program](doc/manual/tutorials/operate-from-a-program.rst).
+
 ## Documentation
 
 The documentation is a manual and a C API reference. It links to the documentation of Bridle

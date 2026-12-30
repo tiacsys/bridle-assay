@@ -35,7 +35,8 @@ telemetry need exact times.
        shows. ``sample.bridle_assay.heater_shell`` uses the ``heater`` commands.
        ``sample.bridle_assay.heater_script`` runs the scripts and the assay.
        ``no_heater_shell`` runs scripts from files.
-       ``pump_shell`` uses the ``pump`` and the ``measure`` commands. The other scenarios build
+       ``pump_shell`` uses the ``pump`` and the ``measure`` commands. ``rpc`` runs the program
+       of the :doc:`tutorial <../tutorials/operate-from-a-program>`. The other scenarios build
        without the shell, the engine or a binding.
 
 The repository is a :external+zephyr:doc:`Zephyr module <develop/modules>` with
@@ -131,11 +132,11 @@ lowest priority. A busy thread of a higher priority delays this, also after
 When a program on the PC is gone
 ********************************
 
-A program that operates the device over the RPC can be gone: it says goodbye, it starts a
-new session, or the device gets no message from it for 5 s (by default). A closed
-connection does not count at once, because the program can connect again and go on with its
-session. Then the device switches off what the program
-switched on directly:
+A program that :doc:`operates the device <../tutorials/operate-from-a-program>` can be gone:
+it says goodbye, it starts a new session, or the device gets no message from it for 5 s (by
+default). A closed connection does not count at once, because the program can connect again
+and go on with its session. Then the device switches off what the program switched on
+directly:
 
 .. list-table::
    :header-rows: 1
