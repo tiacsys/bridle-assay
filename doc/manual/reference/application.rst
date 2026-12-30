@@ -126,6 +126,55 @@ The application switches off in the thread of the script engine, which has the
 lowest priority. A busy thread of a higher priority delays this, also after
 ``script abort``.
 
+.. _gone-program:
+
+When a program on the PC is gone
+********************************
+
+A program that operates the device over the RPC can be gone: it says goodbye, it starts a
+new session, or the device gets no message from it for 5 s (by default). A closed
+connection does not count at once, because the program can connect again and go on with its
+session. Then the device switches off what the program
+switched on directly:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 40 60
+
+   * - The program did this
+     - At the end of its session
+   * - ``heater.set``
+     - The heater goes off at once, also with an open prompt (``script repl``): a prompt
+       can stay open without any end.
+   * - ``heater.set``, and a script runs, for example one from the shell
+     - The heater goes off when the script ends, also after ``done``: the script can use
+       the heat until then. A script that never ends keeps the heater on, until somebody
+       stops it or switches the heater off.
+   * - ``heater.set``, then ``heater set`` of the shell or ``heater.set()`` of a script
+     - The heater stays as the shell or the script set it.
+   * - ``pump.home`` or ``pump.move`` that still runs
+     - The pump stops at once, also during a script. A stopped homing leaves the pump
+       not homed.
+   * - A later command of the shell or of a script
+     - The pump goes on.
+   * - ``measure.start``
+     - The recording goes on.
+   * - ``script.start``
+     - The script gets a stop, and an abort if it does not end in 12 s
+       (``CONFIG_SCRIPT_RPC_ABORT_TIMEOUT_MS``). Then the application switches off as after
+       each script that did not end as ``done``. A script from the shell goes on.
+
+Who switches off what after a script:
+
+* The RPC binding of the heater (``heater_rpc.c``) switches off only the setting of a
+  program that is gone.
+* The application (``outputs_off.c``) switches off heater, pump and recording after a
+  script that did not end as ``done``, and after each prompt, see :ref:`outputs-off`.
+* The script itself decides what stays on after ``done``.
+
+A new session of a program does not take over the setting of the old one. Only a new
+``heater.set`` does.
+
 Options of ``zephyr.exe``
 *************************
 

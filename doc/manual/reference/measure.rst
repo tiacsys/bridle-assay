@@ -150,6 +150,58 @@ the command ``measure status`` shows them as ``lost``.
 If a script does not end as ``done``, the application stops the recording, see
 :ref:`outputs-off`.
 
+.. _measure-methods:
+
+Methods for a program on the PC
+*******************************
+
+With the RPC (``CONFIG_RPC``), a program calls these methods.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 25 10 65
+
+   * - Method
+     - Claim
+     - Parameters and result
+   * - ``measure.start``
+     - controls
+     - ``duration``: 0.01 to 86400 s. Result: ``recording``, the number of this recording.
+       Errors: a recording runs, a fault.
+   * - ``measure.stop``
+     - controls
+     - None.
+   * - ``measure.result``
+     - reads
+     - ``recording``: a number. Result: ``result`` is ``running``, ``finished``,
+       ``stopped``, ``failed`` or ``replaced``, ``missed`` is the number of missing
+       samples, and ``latest`` is the number of the newest recording. The service
+       remembers 8 recordings.
+   * - ``measure.value``
+     - reads
+     - ``channel``: a name, for example ``signal-a``. Result: ``value`` in mV.
+   * - ``measure.channel``
+     - reads
+     - ``index``: from 0. Result: ``name``. The error ``not_found`` ends the list.
+   * - ``measure.status``
+     - reads
+     - ``activity`` (``idle``, ``recording``), ``fault``, ``fluid``, ``fluid_time`` (s since the
+       start of the device, 0: no change),
+       ``recording``, ``ended``, ``result``, ``samples``, ``missed`` and ``lost``.
+
+A method that ``controls`` returns ``busy`` while another part of the device has a claim.
+
+``measure.result`` returns ``not_found`` for 0 and for a number above the newest
+recording.
+
+The numbers begin again after a restart of the device. So a program that connects again
+compares the number of the start, the first value of ``session`` in ``hello``. If it
+changed, the old numbers mean nothing.
+
+The samples of a recording do not come over these methods, but with the
+:doc:`telemetry <telemetry>`. A recording has no output, so it goes on when the program is
+gone. The code is in ``subsys/measure/measure_rpc.c``.
+
 Kconfig options
 ***************
 
@@ -171,6 +223,9 @@ Kconfig options
    * - ``CONFIG_BRIDLE_ASSAY_MEASURE_TELEMETRY``
      - ``y`` with the telemetry
      - All samples and the states go to the :doc:`telemetry <telemetry>`.
+   * - ``CONFIG_BRIDLE_ASSAY_MEASURE_RPC``
+     - ``y`` with the RPC
+     - The methods for a program on the PC.
    * - ``CONFIG_BRIDLE_ASSAY_MEASURE_PERIOD_MS``
      - ``10``
      - Time between two samples.

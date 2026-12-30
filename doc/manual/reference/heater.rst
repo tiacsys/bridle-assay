@@ -137,6 +137,39 @@ The heater tells the engine about each change, so ``wait_until`` sees it soon.
 not. The script binding itself never switches the heater off. The application
 does, see :ref:`outputs-off`.
 
+.. _heater-methods:
+
+Methods for a program on the PC
+*******************************
+
+With the RPC (``CONFIG_RPC``), a program calls these methods.
+Temperatures are in °C.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 10 60
+
+   * - Method
+     - Claim
+     - Parameters and result
+   * - ``heater.set``
+     - controls
+     - ``target``: 25 to 94.5 °C with the emulated heater. Error: the heater has a fault.
+   * - ``heater.off``
+     - controls
+     - None. Error: the GPIO driver failed.
+   * - ``heater.status``
+     - reads
+     - ``on``, ``temperature`` (no value after a sensor failure), ``target``, ``reached``,
+       ``fault`` and ``trip``. The last two are ``none``, ``sensor failure``,
+       ``above the limit`` or ``device not ready``.
+
+A method that ``controls`` returns ``busy`` while another part of the device has a claim. A
+method that ``reads`` always answers.
+
+A heater that a program switched on goes off when the program is gone, see
+:ref:`gone-program`. The code is in ``subsys/heater/heater_rpc.c``.
+
 Kconfig options
 ***************
 
@@ -155,6 +188,9 @@ Kconfig options
    * - ``CONFIG_BRIDLE_ASSAY_HEATER_LUA``
      - ``y`` with the script engine
      - The Lua functions.
+   * - ``CONFIG_BRIDLE_ASSAY_HEATER_RPC``
+     - ``y`` with the RPC
+     - The methods for a program on the PC.
    * - ``CONFIG_BRIDLE_ASSAY_HEATER_PERIOD_MS``
      - ``100``
      - Time between two measurements.
