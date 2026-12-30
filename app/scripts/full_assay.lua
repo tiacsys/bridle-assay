@@ -6,11 +6,15 @@
 -- the signals, empty the syringe, cool down.
 -- The texts are the same in each run, so that you can compare the runs.
 
-local WARM = 37
-local COLD = 30
-local VOLUME = 5 -- ml, never push more than this
-local RATE = 0.5 -- ml/s
-local RECORD = 60 -- s
+-- Other values: script start full_assay volume=8 record=120
+-- The tube up to the detector holds about 3 ml: less liquid never reaches it.
+params = {
+    warm = { 37, unit = "C", min = 30, max = 90, help = "Temperature of the block" },
+    cold = { 30, unit = "C", min = 22, max = 60, help = "Cool down below this" },
+    volume = { 5, unit = "ml", min = 3.5, max = 10, help = "Liquid to push at most" },
+    rate = { 0.5, unit = "ml/s", min = 0.2, max = 2, help = "Flow rate of the push" },
+    record = { 60, unit = "s", min = 1, max = 3600, help = "Time of the recording" },
+}
 
 local function wait_for_pump()
     wait_until(pump.finished, { timeout = 60 })
@@ -32,7 +36,7 @@ function check()
 end
 
 function fill()
-    pump.move(VOLUME)
+    pump.move(params.volume)
     wait_for_pump()
     print("syringe is full")
 end
@@ -44,7 +48,7 @@ end
 
 -- The closed loop: the detector stops the pump.
 function push()
-    pump.move(-VOLUME, RATE) -- also ends without the detector
+    pump.move(-params.volume, params.rate) -- also ends without the detector
     wait_until(function()
         return measure.fluid() or pump.finished()
     end, { timeout = 60 })
@@ -57,12 +61,12 @@ function push()
 end
 
 function record()
-    measure.start(RECORD)
+    measure.start(params.record)
     wait_until(function()
         -- After a fault, heater.reached() raises an error.
         assert(heater.reached(), "the heater does not hold the temperature")
         return measure.finished()
-    end, { timeout = RECORD + 5 })
+    end, { timeout = params.record + 5 })
     print("recorded")
     if measure.missed() > 0 then
         print("missing samples: " .. measure.missed())
@@ -79,14 +83,14 @@ end
 function cool_down()
     heater.off()
     wait_until(function()
-        return heater.temperature() < COLD
+        return heater.temperature() < params.cold
     end, { timeout = 300 })
     print("cold")
 end
 
 function main()
     check()
-    heater.set(WARM) -- returns at once
+    heater.set(params.warm) -- returns at once
     fill() -- the heater warms up in the meantime
     warm_up()
     push()

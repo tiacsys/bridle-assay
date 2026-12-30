@@ -25,8 +25,9 @@
 
 #include "app_test.h"
 
-#define DURATION       "local RECORD = 60"
-#define SHORT_DURATION "local RECORD = 02"
+/* The default of the parameter "record", and a short one for the tests */
+#define DURATION       "record = { 60,"
+#define SHORT_DURATION "record = { 02,"
 #define SAMPLES        (2 * MSEC_PER_SEC / CONFIG_BRIDLE_ASSAY_MEASURE_PERIOD_MS)
 
 /* 60 % of the detector is the threshold: 60 ul. The noise can switch it earlier. */
