@@ -60,6 +60,15 @@ config BRIDLE_ASSAY_PUMP_LUA
 	  The script binding of the pump: the table "pump" with the functions
 	  "home", "move", "stop", "finished" and "volume", in millilitres.
 
+config BRIDLE_ASSAY_PUMP_RPC
+	bool "Pump methods for a program on the PC"
+	default y
+	depends on RPC
+	help
+	  The RPC binding of the syringe pump: the methods "pump.home",
+	  "pump.move", "pump.stop", "pump.result" and "pump.status". A movement
+	  that a program started stops when the program is gone.
+
 config BRIDLE_ASSAY_PUMP_TELEMETRY
 	bool "Pump in the telemetry"
 	default y
