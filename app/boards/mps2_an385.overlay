@@ -7,6 +7,7 @@
 #include <bridle-assay/emul-heater.dtsi>
 #include <bridle-assay/emul-measure.dtsi>
 #include <bridle-assay/emul-pump.dtsi>
+#include <bridle-assay/emul-tube.dtsi>
 
 /*
  * The timer of this board runs at 25 MHz. Its node has no clock, and the driver

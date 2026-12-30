@@ -7,6 +7,7 @@
 #include <bridle-assay/emul-heater.dtsi>
 #include <bridle-assay/emul-measure.dtsi>
 #include <bridle-assay/emul-pump.dtsi>
+#include <bridle-assay/emul-tube.dtsi>
 
 &pump_stepper {
 	counter = <&counter0>;

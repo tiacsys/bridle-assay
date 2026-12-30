@@ -1,0 +1,21 @@
+/*
+ * SPDX-FileCopyrightText: 2026 TiaC Systems
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
+ * An emulated tube. Include this file after emul-pump.dtsi and
+ * emul-measure.dtsi.
+ */
+
+/* Homing pushes what the syringe holds into the tube. So start without liquid. */
+&pump_syringe {
+	initial-microliter = <0>;
+};
+
+/ {
+	assay-tube {
+		compatible = "tiac,assay-tube";
+		syringe = <&pump_syringe>;
+	};
+};

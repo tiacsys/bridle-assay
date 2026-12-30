@@ -57,8 +57,8 @@ Run the assay
       [assay] filled: 5.0 ml
       [assay] warm: 36.712 C
       [assay] added: 5 ml
-      [assay] cold: 29.97 C
-      script assay: done after 33200 ms, highest memory use 21596 bytes
+      [assay] cold: 29.989 C
+      script assay: done after 32724 ms, highest memory use 21896 bytes
 
 #. Ask the emulated syringe what it holds:
 
@@ -99,11 +99,11 @@ Stop it
       uart:~$ script start assay
       uart:~$ script abort
       <wrn> bridle_assay: heater switched off after the script of assay (aborted)
-      script assay: aborted after 2010 ms, highest memory use 21012 bytes
+      script assay: aborted after 2000 ms, highest memory use 21312 bytes
       uart:~$ heater_plant status
-      element: off, temperature: 34218 millicelsius
+      element: off, temperature: 34572 millicelsius
       uart:~$ syringe status
-      volume: 3818 ul, overrun: no
+      volume: 3798 ul, overrun: no
 
    The emulated hardware shows: the heating element has no power, and the pump
    stopped before the syringe was full.

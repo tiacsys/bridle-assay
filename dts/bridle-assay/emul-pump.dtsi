@@ -37,7 +37,7 @@
 		switch-distance-microliter = <100>;
 	};
 
-	pump-syringe {
+	pump_syringe: pump-syringe {
 		compatible = "tiac,assay-syringe";
 		pump = <&pump>;
 	};

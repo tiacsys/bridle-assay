@@ -55,6 +55,17 @@ void syringe_reset_switches(void);
  */
 bool syringe_overrun(void);
 
+/**
+ * @brief Set the function that gets the liquid
+ *
+ * The syringe calls it for each motor step that pushes liquid out. Below volume
+ * 0 the syringe is empty and pushes nothing. The function can run in an
+ * interrupt.
+ *
+ * @param pushed The function, or NULL.
+ */
+void syringe_on_push(void (*pushed)(void));
+
 /** @} */
 
 #ifdef __cplusplus
