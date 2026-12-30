@@ -1,0 +1,18 @@
+/*
+ * SPDX-FileCopyrightText: 2026 TiaC Systems
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/* This board has no heater hardware: emulate it. */
+#include <bridle-assay/emul-heater.dtsi>
+
+/* This board has no pump hardware: emulate it. */
+#include <bridle-assay/emul-pump.dtsi>
+
+/* This board has no analog signals and no tube: emulate them. */
+#include <bridle-assay/emul-measure.dtsi>
+#include <bridle-assay/emul-tube.dtsi>
+
+&pump_stepper {
+	counter = <&counter0>;
+};

@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: 2026 TiaC Systems
+# SPDX-License-Identifier: Apache-2.0
+
+# The methods for a program on a PC, and what the device does when it is gone.
+# The test is the program: it gives the messages to the RPC service directly.
+common:
+  tags:
+    - bridle-assay
+    - rpc
+  platform_allow:
+    - native_sim
+    - native_sim/native/64
+    - mps2/an385
+  integration_platforms:
+    - native_sim
+    - mps2/an385
+tests:
+  bridle_assay.rpc:
+    timeout: 240
