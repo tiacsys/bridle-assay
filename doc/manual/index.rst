@@ -28,6 +28,7 @@ architecture becomes software with :external+zephyr:doc:`Zephyr <index>` and
    tutorials/measure-from-the-shell
    tutorials/measure-with-a-script
    tutorials/full-assay
+   tutorials/compare-two-runs
    howto/test-a-script-on-the-pc
    howto/watch-in-a-browser
    howto/build-the-documentation
